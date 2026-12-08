@@ -2,7 +2,9 @@
 
 一个三维展示页面：时间轴斜置在场景里，公元 0 年处只留一圈淡刻度作为基准；远古向下压缩成倒锥，近现代向上拉伸成梭形。悬停事件时，在它所在的时间平面现场画一圈本地刻度盘，上一帧立即消失；悬停最近点会吸附并高亮关系线，其余点和注释变淡。
 
-![Eveneedle 桌面视图](evidence/desktop.png)
+| 静止：公元 0 年只留基准刻度 | 悬停：事件平面出现本地刻度盘 | 放大镜：跟随光标的 1.9× 镜头 |
+| --- | --- | --- |
+| ![Eveneedle 桌面视图](evidence/desktop.png) | ![悬停本地刻度盘](evidence/hover.png) | ![放大镜](evidence/lens.png) |
 
 ## 装置怎么读
 
@@ -76,6 +78,8 @@ npm run test:browser # 真实 Chrome 的渲染、悬停、刻度盘、放大镜�
 仓库根目录就是静态站点，构建产物已经提交。GitHub Pages 使用 `main` 分支 `/ (root)`，不需要 Actions。
 
 线上地址：<https://pseudopau.github.io/Eveneedle/>
+
+收录于 [Atlas 作品索引](https://pseudopau.github.io/Atlas/) 和 [GitHub 主页](https://github.com/PseudoPau)。
 
 ## 已知限制
 
