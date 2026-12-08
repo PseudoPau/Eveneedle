@@ -48,7 +48,7 @@ record(id, title, time, category, place, point, note, source, authority, precisi
 - `source` 必须是 `https://` 链接；`authority` 是来源机构；`precision` 写清年代和地点的精度。
 - 地理坐标是今日遗址、城市或机构的近似参考点，不还原板块漂移；声明、发射、发现与事件本身的地点会在说明里区分。
 
-新增事件后运行 `npm run build && npm test`。构建会检查 ID 唯一、模块语法和输出文件。
+新增事件后运行 `npm run build && npm test`。构建会检查 ID 唯一和模块语法，并生成输出文件；测试会核对输出。
 
 ## 测试
 
