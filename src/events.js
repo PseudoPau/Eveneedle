@@ -1,6 +1,7 @@
 // Curated v1 / 2026-12-08. Facts are paraphrased; no third-party artwork is copied.
 // Geographic pins use approximate, present-day site/city reference points, never ancient plate positions.
 // A year-only record means a year, not an invented January 1. Negative years use astronomical numbering.
+import { extraEvents } from './extras.js';
 export const categories = {
   cosmos: {name:'宇宙', color:'#7954a0'},
   earth: {name:'地球与生命', color:'#3b7869'},
@@ -13,7 +14,7 @@ const record = (id,title,time,category,place,point,note,source,authority,precisi
   ({id,title,...time,category,place,point:point ? {lat:point[0],lon:point[1]} : null,note,source,authority,precision});
 const nasa='https://science.nasa.gov/universe/overview/';
 const geo='https://stratigraphy.org/chart/';
-export const events = [
+const curated = [
   record('big-bang','宇宙大爆炸',{age:13.8e9},'cosmos','宇宙整体',null,'宇宙早期热密状态与膨胀的起点。它不是从某个地理地点向外爆炸；本图只给出时间环。',nasa,'NASA Science','约 138 亿年前；无单一空间地点'),
   record('recombination','原子形成，宇宙变透明',{age:13.8e9-380000},'cosmos','宇宙整体',null,'大爆炸后约 38 万年，电子与原子核结合，光得以自由传播。与大爆炸的时间环在全跨度下几乎重合。',nasa,'NASA Science','大爆炸后约 38 万年；估计值'),
   record('first-stars','第一代恒星形成',{age:13.6e9},'cosmos','早期宇宙',null,'约在大爆炸后两亿年，第一代恒星点亮宇宙。不是一颗已知恒星的精确诞生坐标。','https://science.nasa.gov/universe/graphics/?ft=Universe','NASA Science','约 136 亿年前；阶段性过程'),
@@ -122,8 +123,13 @@ const threadMap = {
   'smallpox': ['health', 'global'],
   'ligo': ['science', 'cosmos', 'americas'],
 };
-export const THREAD_NAMES = Object.freeze([...new Set(Object.values(threadMap).flat())].sort());
-for (const e of events) e.threads = Object.freeze(threadMap[e.id] || []);
+const curatedIds = new Set(curated.map(e => e.id));
+export const events = [...curated, ...extraEvents.map(({ time, ...e }) => ({ ...e, ...time }))].map(e => ({ ...e, anchor: curatedIds.has(e.id) }));
+for (const e of events) {
+  const threads = e.threads?.length ? e.threads : (threadMap[e.id] || []);
+  e.threads = Object.freeze(threads);
+}
+export const THREAD_NAMES = Object.freeze([...new Set(events.flatMap(e => e.threads))].sort());
 
 export function relatedEvents(event) {
   if (!event) return [];

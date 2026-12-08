@@ -85,7 +85,6 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
     let out = `<g class="base-dial">`;
     out += ring(WORLD_RADIUS, 0, '#c2cfdf', '4 6', .9);
     out += dialTicks(0, WORLD_RADIUS, '#d6e0ea', '#9fb0c4');
-    out += at(radialPoint(0, WORLD_RADIUS + 14, 0), '0', 10, '#9b2b52', 'middle', 500);
     return out + `</g>`;
   };
   const localDial = d => {
@@ -152,6 +151,10 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
     svg += `<rect x="${n(left ? tx - bgW : x + 5)}" y="${n(y - 9)}" width="${n(bgW)}" height="13" fill="#fff" opacity=".86"/>`;
     svg += text(tx, y + 4, label, 11, '#9b2b52', left ? 'end' : 'start');
   }
+  const [zx, zy] = P(axisPoint(0));
+  svg += `<circle cx="${n(zx)}" cy="${n(zy)}" r="4" fill="#c73264"/>`;
+  svg += `<rect x="${n(zx + 8)}" y="${n(zy - 22)}" width="22" height="18" fill="#fff" opacity=".96"/>`;
+  svg += text(zx + 13, zy - 8, '0', 14, '#9b2b52', 'start', 700);
   svg += text(ax0 + 20, ay0 - 14, 't · 时间', 12, '#9b2b52', 'start', 500);
   const [bx, by] = P(axisPoint(-ANCIENT_LEN));
   svg += text(bx, by + 18, '宇宙起点', 10, '#9b2b52', 'middle');
@@ -162,24 +165,24 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
     const h = byId.get(hovered);
     if (h) for (const id of related) {
       const r = byId.get(id);
-      if (r) svg += line(h.position, r.position, '#c73264', '3 5', .8, .36);
+      if (r?.e.anchor) svg += line(h.position, r.position, '#c73264', '3 5', .8, .36);
     }
   }
 
   const sorted = [...mapped].sort((a, b) => screen.get(a.e.id)[2] - screen.get(b.e.id)[2]);
   for (const d of sorted) {
     const id = d.e.id, [x, y] = screen.get(id), c = categories[d.e.category].color;
-    const hot = id === hovered, rel = related.has(id), active = id === selected, op = opacity(id);
+    const hot = id === hovered, rel = related.has(id), active = id === selected, op = dim(id) ? .2 : (d.e.anchor || rel || hot ? 1 : .78);
     if (d.located) {
-      svg += `<g class="geo-pin${dim(id) ? ' dim' : ''}" data-event="${escapeXML(id)}" data-located="true" opacity="${op}">`;
+      svg += `<g class="geo-pin${dim(id) ? ' dim' : ''}" data-event="${escapeXML(id)}" data-located="true" opacity="${op}" data-anchor="${d.e.anchor ? 'true' : 'false'}">`;
       svg += `<title>${escapeXML(d.e.title + ' · ' + eventYear(d.e))}</title>`;
       svg += `<circle cx="${n(x)}" cy="${n(y)}" r="14" fill="transparent"/>`;
       if (hot || active) svg += `<circle cx="${n(x)}" cy="${n(y)}" r="${hot ? 14 : 11}" fill="none" stroke="${c}" stroke-width="1.2" opacity=".55"/>`;
-      svg += `<circle cx="${n(x)}" cy="${n(y)}" r="${hot ? 6.5 : rel ? 4.6 : 3.5}" fill="${hot ? '#fff' : c}" stroke="${c}" stroke-width="${hot ? 2.2 : 1}"/>`;
+      svg += `<circle cx="${n(x)}" cy="${n(y)}" r="${hot ? 6.5 : rel ? 4.6 : d.e.anchor ? 3.5 : 2.2}" fill="${hot ? '#fff' : c}" stroke="${c}" stroke-width="${hot ? 2.2 : .85}"/>`;
       svg += `</g>`;
     } else {
-      const s = hot ? 7 : rel ? 5.2 : 4.2;
-      svg += `<g class="time-pin${dim(id) ? ' dim' : ''}" data-event="${escapeXML(id)}" data-located="false" opacity="${op}">`;
+      const s = hot ? 7 : rel ? 5.2 : d.e.anchor ? 4.2 : 3.2;
+      svg += `<g class="time-pin${dim(id) ? ' dim' : ''}" data-event="${escapeXML(id)}" data-located="false" opacity="${op}" data-anchor="${d.e.anchor ? 'true' : 'false'}">`;
       svg += `<title>${escapeXML(d.e.title + ' · 仅时间定位')}</title>`;
       svg += `<circle cx="${n(x)}" cy="${n(y)}" r="14" fill="transparent"/>`;
       svg += `<path d="M${n(x)},${n(y - s)}l${s},${s} -${s},${s} -${s},-${s}Z" fill="${hot ? '#fff' : '#fff'}" stroke="${c}" stroke-width="${hot ? 2.2 : 1.1}"/>`;
@@ -188,7 +191,7 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
   }
 
   // Two annotation rails keep all 51 names readable while the device rotates.
-  const anchors = mapped.map(d => { const [x, y] = screen.get(d.e.id); return { ...d, x, y }; });
+  const anchors = mapped.filter(d => d.e.anchor).map(d => { const [x, y] = screen.get(d.e.id); return { ...d, x, y }; });
   const byX = [...anchors].sort((a, b) => a.x - b.x), half = Math.ceil(byX.length / 2);
   const groups = [byX.slice(0, half), byX.slice(half)];
   for (let side = 0; side < 2; side++) {

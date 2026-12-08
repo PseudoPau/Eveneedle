@@ -2,7 +2,7 @@
   "name": "eveneedle",
   "private": true,
   "type": "module",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "一座斜着的时间装置：公元 0 年时间盘、远古倒锥、近现代梭形；悬停高亮相关事件。",
   "scripts": {
     "build": "node scripts/build.mjs",

@@ -7,7 +7,7 @@ import {exportDrawing} from '../src/drawing.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = name => fs.readFile(path.join(root, name), 'utf8');
-const modules = await Promise.all(['src/events.js', 'src/model.js', 'src/drawing.js', 'src/app.js'].map(read));
+const modules = await Promise.all(['src/extras.js', 'src/events.js', 'src/model.js', 'src/drawing.js', 'src/app.js'].map(read));
 
 // The page is deliberately one self-contained HTML file. Strip module syntax so the
 // four source modules can be concatenated in dependency order. Import aliases are not

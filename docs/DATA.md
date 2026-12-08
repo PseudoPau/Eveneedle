@@ -2,7 +2,17 @@
 
 ## 收录范围
 
-第一版收录 51 个事件，从宇宙大爆炸到 2026 年，覆盖五类：
+当前收录 500 个事件，从宇宙大爆炸到 2026 年，覆盖五类：
+
+- **51 个手工锚点**：`src/events.js`，逐项来源、说明、精度和叙事线；侧面标签只标这 51 个。
+- **449 个自动填充点**：`src/extras.js`，由 DBpedia 与 Wikidata 的带日期/坐标事件条目生成，用来填充现代梭形；标题优先中文，日期与坐标为条目值，未逐条人工复核。
+
+自动填充点主要来自：
+
+- DBpedia：`dbo:Event` / `dbo:MilitaryConflict` 中带 `dbo:date` 与 `geo:lat` / `geo:long` 的条目；来源链接指向英文 Wikipedia。
+- Wikidata：`Q1190554`（occurrence）与 `Q1656682`（event）中带 `P585`（point in time）与 `P625`（coordinate location）的条目；来源链接指向 Wikidata。
+
+这些数据用于填充时间装置，不替代人工核验；正式引用时请回到逐项链接。
 
 | category | 中文 | 颜色 |
 | --- | --- | --- |
@@ -95,6 +105,7 @@ npm test
 
 ## 数据文件
 
-- `src/events.js`：源数据、来源、关系线，人工维护。
-- `events.json`：构建产物，schema 为 `eveneedle-events-v1`，包含 `origin`、全部事件和 threads，供下载与外部复用。
+- `src/events.js`：51 个手工锚点、来源、关系线，人工维护；合并 `src/extras.js` 后导出 `events`。
+- `src/extras.js`：449 个自动填充点，字段结构与锚点一致，`anchor:false`。
+- `events.json`：构建产物，schema 为 `eveneedle-events-v1`，包含 `origin`、全部 500 个事件、threads 和 `anchor` 标记，供下载与外部复用。
 - `eveneedle.svg`：默认视角的静态矢量快照，带完整事件的 `<metadata>`。

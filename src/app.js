@@ -16,7 +16,8 @@ function render() {
     const scene = drawScene(events, origin, view, { width, height, selected, hovered, lens });
     drawing.innerHTML = scene.svg;
     hits = scene.hits;
-    $('#event-count').textContent = `${events.length} 个事件 · 全部挂在时间轴上`;
+    const anchors = events.filter(e => e.anchor).length;
+    $('#event-count').textContent = `${events.length} 个事件 · ${anchors} 个锚点标签`;
   } catch (err) {
     drawing.innerHTML = '';
     hits = [];
