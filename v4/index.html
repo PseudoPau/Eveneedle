@@ -44,6 +44,7 @@ aside{background:rgba(9,13,21,.94);border-left:1px solid var(--line);display:fle
 <header>
   <div><h1>EVENEEDLE<span>V4 · 暗场星图原型</span></h1><p>一根轴，一片星场；没有圆盘，没有圆环。</p></div>
   <div class="header-actions">
+    <button id="color-mode">按地区着色</button>
     <button id="catalog-toggle" aria-expanded="false">目录</button>
     <button id="reset">复位视角</button>
   </div>
@@ -63,6 +64,10 @@ aside{background:rgba(9,13,21,.94);border-left:1px solid var(--line);display:fle
 import {coordinates,eventDistanceScale,DEFAULT_ORIGIN,eventYear,orbitPoint,project,axisPoint,timeline,ANCIENT_LEN,MODERN_LEN,TOP_YEAR,yearOf} from '../src/model.js';
 const palette={cosmos:'#b69cff',earth:'#57c6a0',culture:'#6ea8ff',history:'#e0526a',science:'#ff9a55',personal:'#f0c674'};
 const catName={cosmos:'宇宙',earth:'地球与生命',culture:'聚落与文化',history:'社会与历史',science:'科学技术',personal:'我的事件'};
+const regionPalette={europe:'#6ea8ff',asia:'#e0526a',americas:'#57c6a0',africa:'#ff9a55','middle-east':'#b69cff',oceania:'#f0c674',other:'#d7c29b'};
+const regionName={europe:'欧洲',asia:'亚洲',americas:'美洲',africa:'非洲','middle-east':'中东',oceania:'大洋洲',other:'其他'};
+const regionOf=e=>{const p=e.point;if(!p)return 'other';const {lat,lon}=p;if(25<=lon&&lon<=65&&12<=lat&&lat<=42)return 'middle-east';if(-25<=lon&&lon<=45&&35<=lat&&lat<=72)return 'europe';if(-20<=lon&&lon<=55&&-35<=lat&&lat<=37)return 'africa';if(45<=lon&&lon<=180&&-10<=lat&&lat<=80)return 'asia';if(-170<=lon&&lon<=-30&&-60<=lat&&lat<=75)return 'americas';if(110<=lon&&lon<=180&&-50<=lat&&lat<=0)return 'oceania';return 'other';};
+let colorMode='category';
 const allEvents=(await (await fetch('../events.json')).json()).events;
 const origin={...DEFAULT_ORIGIN};
 const maxDistance=eventDistanceScale(allEvents,origin);
@@ -85,11 +90,13 @@ function layout(){
   positions.sort((a,b)=>a.depth-b.depth);
 }
 function axisScreen(){
-  const N=44, pts=[];
+  const N=64, pts=[], z=ANCIENT_LEN/(ANCIENT_LEN+MODERN_LEN);
   for(let i=0;i<=N;i++){
     const s=-ANCIENT_LEN+(ANCIENT_LEN+MODERN_LEN)*i/N;
     const p=project(orbitPoint(axisPoint(s),view.yaw,view.pitch),view,w,h);
-    const v=i/N, width=1.2+17*(1-v)*(1-v);
+    const v=i/N; let width;
+    if(v<=z) width=5.4-0.3*(v/z);
+    else { const m=(v-z)/(1-z); width=1.1+2.9*Math.exp(-m*35); }
     pts.push({x:p[0],y:p[1],width});
   }
   return pts;
@@ -104,10 +111,10 @@ function drawAxis(){
   }
   const grad=ctx.createLinearGradient(pts[0].x,pts[0].y,pts[pts.length-1].x,pts[pts.length-1].y);
   grad.addColorStop(0,'#8b6b43');grad.addColorStop(.55,'#c9a66d');grad.addColorStop(1,'#f2dfb8');
-  ctx.save();ctx.shadowColor='#e8c17a';ctx.shadowBlur=16;ctx.fillStyle=grad;ctx.beginPath();
+  ctx.save();ctx.shadowColor='#e8c17a';ctx.shadowBlur=5;ctx.fillStyle=grad;ctx.beginPath();
   ctx.moveTo(...left[0]);for(const p of left.slice(1))ctx.lineTo(...p);for(const p of right.slice().reverse())ctx.lineTo(...p);ctx.closePath();ctx.fill();ctx.restore();
   const top=pts[pts.length-1],prev=pts[pts.length-2],ang=Math.atan2(top.y-prev.y,top.x-prev.x);
-  ctx.fillStyle='#f2dfb8';ctx.beginPath();ctx.moveTo(top.x,top.y);ctx.lineTo(top.x-Math.cos(ang-.55)*18,top.y-Math.sin(ang-.55)*18);ctx.lineTo(top.x-Math.cos(ang+.55)*18,top.y-Math.sin(ang+.55)*18);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f2dfb8';ctx.beginPath();ctx.moveTo(top.x,top.y);ctx.lineTo(top.x-Math.cos(ang-.55)*7,top.y-Math.sin(ang-.55)*9);ctx.lineTo(top.x-Math.cos(ang+.55)*7,top.y-Math.sin(ang+.55)*9);ctx.closePath();ctx.fill();
   const z=project(orbitPoint(axisPoint(0),view.yaw,view.pitch),view,w,h);
   ctx.strokeStyle='#f2dfb8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(z[0]-4,z[1]);ctx.lineTo(z[0]+4,z[1]);ctx.stroke();
   ctx.fillStyle='#f2dfb8';ctx.font='600 11px -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif';ctx.fillText('0',z[0]+8,z[1]-7);
@@ -130,7 +137,7 @@ function draw(){
   for(const d of positions){
     const id=d.e.id, hot=id===hovered, on=rel.has(id), active=id===selected;
     const dim=hovered&&!hot&&!on&&!active;
-    const c=palette[d.e.category]||'#d7c29b';
+    const c=colorMode==='region'?(regionPalette[regionOf(d.e)]||'#d7c29b'):(palette[d.e.category]||'#d7c29b');
     const radius=hot?4.2:on?3:active?4:(d.e.anchor?2.2:1.15);
     ctx.globalAlpha=dim?.12:(d.e.anchor?1:.72);
     ctx.beginPath();ctx.arc(d.x,d.y,radius,0,Math.PI*2);ctx.fillStyle=hot?'#fff':c;ctx.shadowColor=c;ctx.shadowBlur=hot?18:on?10:d.e.anchor?5:2;ctx.fill();ctx.shadowBlur=0;
@@ -148,7 +155,9 @@ function card(e,c,x,y){
   const el=document.getElementById('card');
   if(!e){el.classList.remove('on');return;}
   const year=eventYear(e), dist=c.located?Math.round(c.distance).toLocaleString('zh-CN')+' km':'仅时间';
-  el.innerHTML=`<h3>${escapeHTML(e.title)}</h3><p class="meta">${escapeHTML(year)} · ${catName[e.category]||e.category} · ${dist}</p><p>${escapeHTML(e.note||'')}</p>`;
+  const bearing=c.located&&c.bearing!=null?c.bearing.toFixed(1)+'°':'—';
+  const coords=e.point?`${e.point.lat.toFixed(2)}°, ${e.point.lon.toFixed(2)}°`:'仅时间定位';
+  el.innerHTML=`<h3>${escapeHTML(e.title)}</h3><p class="meta">${escapeHTML(year)} · ${catName[e.category]||e.category} · ${dist} · ${bearing}</p><p class="meta">${escapeHTML(e.place||'地点未注明')} · ${coords}</p><p>${escapeHTML(e.note||'')}</p>`;
   el.style.left=Math.min(w-250,Math.max(8,x+14))+'px';el.style.top=Math.min(h-160,Math.max(8,y-24))+'px';el.classList.add('on');
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -156,7 +165,9 @@ function setHover(id){hovered=id||null;draw();highlightCatalog();}
 function highlightCatalog(){document.querySelectorAll('.row').forEach(r=>r.classList.toggle('hot',r.dataset.id===hovered));}
 function showDetail(e,c){
   if(!e)return;selected=e.id;
-  const d=document.getElementById('detail');document.getElementById('detail-meta').textContent=`${eventYear(e)} · ${catName[e.category]||e.category} · ${c.located?Math.round(c.distance).toLocaleString('zh-CN')+' km':'仅时间定位'}`;
+  const d=document.getElementById('detail');
+  const where=e.point?`${e.place||'地点未注明'} · ${e.point.lat.toFixed(2)}°, ${e.point.lon.toFixed(2)}°`:'仅时间定位';
+  document.getElementById('detail-meta').textContent=`${eventYear(e)} · ${catName[e.category]||e.category} · ${c.located?Math.round(c.distance).toLocaleString('zh-CN')+' km':'仅时间'} · ${where}`;
   document.getElementById('detail-title').textContent=e.title;document.getElementById('detail-note').textContent=e.note;
   const a=document.getElementById('detail-source');a.href=e.source;a.textContent=e.authority;a.target='_blank';d.classList.add('on');draw();
 }
@@ -182,12 +193,14 @@ groups.sort((a,b)=>eras.findIndex(x=>x[0]===a.name)-eras.findIndex(x=>x[0]===b.n
 function renderCatalog(filter=''){
   const q=filter.trim().toLowerCase(),list=document.getElementById('list');list.innerHTML='';let n=0;
   for(const g of groups){const items=g.items.filter(e=>!q||(e.title+' '+eventYear(e)).toLowerCase().includes(q));if(!items.length)continue;const h=document.createElement('div');h.className='group';h.textContent=`${g.name} · ${items.length}`;list.append(h);
-    for(const e of items){n++;const row=document.createElement('div');row.className='row';row.dataset.id=e.id;row.style.setProperty('--c',palette[e.category]||'#d7c29b');row.innerHTML=`<span class="dot"></span><span class="t">${escapeHTML(e.title)}</span><span class="y">${escapeHTML(eventYear(e))}</span>`;row.addEventListener('mouseenter',()=>{setHover(e.id);const p=positions.find(d=>d.e.id===e.id);if(p)card(e,coordinates(e,origin,maxDistance),p.x,p.y);});row.addEventListener('mouseleave',()=>{setHover(null);card(null);});row.addEventListener('click',()=>{const p=positions.find(d=>d.e.id===e.id);if(p){showDetail(e,coordinates(e,origin,maxDistance));}});list.append(row);}}
+    for(const e of items){n++;const row=document.createElement('div');row.className='row';row.dataset.id=e.id;row.style.setProperty('--c',colorMode==='region'?(regionPalette[regionOf(e)]||'#d7c29b'):(palette[e.category]||'#d7c29b'));row.innerHTML=`<span class="dot"></span><span class="t">${escapeHTML(e.title)}</span><span class="y">${escapeHTML(eventYear(e))}</span>`;row.addEventListener('mouseenter',()=>{setHover(e.id);const p=positions.find(d=>d.e.id===e.id);if(p)card(e,coordinates(e,origin,maxDistance),p.x,p.y);});row.addEventListener('mouseleave',()=>{setHover(null);card(null);});row.addEventListener('click',()=>{const p=positions.find(d=>d.e.id===e.id);if(p){showDetail(e,coordinates(e,origin,maxDistance));}});list.append(row);}}
   document.getElementById('count').textContent=`${n} / ${allEvents.length} 个事件`;
 }
 document.getElementById('search').addEventListener('input',e=>renderCatalog(e.target.value));
 document.getElementById('catalog-toggle').onclick=()=>{const a=document.getElementById('catalog');a.classList.toggle('open');document.getElementById('catalog-toggle').setAttribute('aria-expanded',String(a.classList.contains('open')));};
-const legend=document.getElementById('legend');for(const [k,v] of Object.entries(palette)){const s=document.createElement('span');s.innerHTML=`<i style="--c:${v};background:${v}"></i>${catName[k]||k}`;legend.append(s);}
+function renderLegend(){const el=document.getElementById('legend');el.innerHTML='';const src=colorMode==='region'?regionPalette:palette;const names=colorMode==='region'?regionName:catName;const counts={};for(const e of allEvents)counts[colorMode==='region'?regionOf(e):e.category]=(counts[colorMode==='region'?regionOf(e):e.category]||0)+1;for(const [k,v] of Object.entries(src)){const s=document.createElement('span');s.innerHTML=`<i style="background:${v}"></i>${names[k]||k} ${counts[k]||0}`;el.append(s);}}
+renderLegend();
+document.getElementById('color-mode').onclick=()=>{colorMode=colorMode==='category'?'region':'category';document.getElementById('color-mode').textContent=colorMode==='category'?'按地区着色':'按类别着色';renderLegend();renderCatalog(document.getElementById('search').value);draw();};
 window.addEventListener('resize',resize);
 resize();renderCatalog();
 </script>

@@ -22,8 +22,8 @@ export const AXIS = vnorm([0.42, 0.20, 1]);
 export const DISK_E1 = vnorm(vcross(AXIS, [0, 0, 1]));
 export const DISK_E2 = vnorm(vcross(AXIS, DISK_E1));
 export const WORLD_RADIUS = 250;
-export const ANCIENT_LEN = 310;
-export const MODERN_LEN = 500;
+export const ANCIENT_LEN = 240;
+export const MODERN_LEN = 640;
 export const MAX_AGE = 13.8e9;
 const ANCIENT_LOG = Math.log1p(MAX_AGE);
 export const TOP_YEAR = (() => {

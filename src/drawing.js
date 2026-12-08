@@ -188,21 +188,26 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
   if (hovered) {
     const d = byId.get(hovered);
     if (d) {
-      const [x, y] = screen.get(hovered), w = 250, h = 68;
-      let bx = x + 17, by = y - 82;
+      const [x, y] = screen.get(hovered), w = 282, h = 108;
+      let bx = x + 17, by = y - 122;
       if (bx + w > width - 10) bx = x - w - 17;
       if (by < 10) by = y + 18;
       bx = clamp(bx, 10, width - w - 10); by = clamp(by, 10, height - h - 10);
-      const title = d.e.title.length > 22 ? d.e.title.slice(0, 21) + '…' : d.e.title;
+      const title = d.e.title.length > 25 ? d.e.title.slice(0, 24) + '…' : d.e.title;
+      const place = d.e.place && d.e.place.length > 30 ? d.e.place.slice(0, 29) + '…' : (d.e.place || '地点未注明');
+      const coords = d.e.point ? `${d.e.point.lat.toFixed(2)}°, ${d.e.point.lon.toFixed(2)}°` : '仅时间定位';
       const metric = d.located
         ? `${Math.round(d.distance).toLocaleString('zh-CN')} km · ${d.bearing == null ? '方位未定义' : d.bearing.toFixed(1) + '°'}`
-        : '仅时间坐标 · 无地表方位';
+        : '无地表距离/方位';
+      const note = d.e.note && d.e.note.length > 36 ? d.e.note.slice(0, 35) + '…' : (d.e.note || '');
       card += `<g class="hover-card" pointer-events="none">`;
       card += `<rect x="${n(bx + 2)}" y="${n(by + 3)}" width="${w}" height="${h}" fill="#24364e" opacity=".08"/>`;
       card += `<rect x="${n(bx)}" y="${n(by)}" width="${w}" height="${h}" fill="#fff" stroke="#c73264" stroke-width="1"/>`;
       card += text(bx + 12, by + 21, title, 13, '#24364e', 'start', 600);
-      card += text(bx + 12, by + 39, eventYear(d.e) + ' · ' + metric, 10.5, '#596273');
-      card += text(bx + 12, by + 56, `相关 ${related.size} 个事件 · 悬停高亮`, 10, '#9b2b52');
+      card += text(bx + 12, by + 40, `${eventYear(d.e)} · ${place}`, 10.5, '#596273');
+      card += text(bx + 12, by + 57, `${metric} · ${coords}`, 10, '#596273');
+      card += text(bx + 12, by + 77, note, 10, '#7a8492');
+      card += text(bx + 12, by + 95, `相关 ${related.size} 个事件`, 9.5, '#9b2b52');
       card += `</g>`;
     }
   }

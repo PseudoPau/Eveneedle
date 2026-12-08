@@ -108,7 +108,8 @@ function select(id, focus = false) {
     ['r · 地表距离', c.located ? '约 ' + Math.round(c.distance).toLocaleString('zh-CN') + ' km' : '不适用'],
     ['θ · 初始方位', c.located ? (c.bearing == null ? '未定义' : c.bearing.toFixed(1) + '°') : '不适用'],
     ['参考地点', e.place],
-    ['相关事件', rel.length ? `${rel.length} 个 · 悬停时光点高亮` : '无'],
+    ['坐标', e.point ? `${e.point.lat.toFixed(2)}°, ${e.point.lon.toFixed(2)}°` : '仅时间定位'],
+    ['相关事件', rel.length ? `${rel.length} 个` : '无'],
   ];
   $('#detail-values').replaceChildren(...rows.map(([key, value]) => {
     const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');

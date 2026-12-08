@@ -158,7 +158,7 @@ try {
   await waitFor("document.querySelector('#detail').hidden === false");
   assert.equal(await evaluate("document.querySelector('#detail-title').textContent"), '柏林墙边境开放');
   assert.ok((await evaluate("document.querySelector('#detail-values').textContent")).includes('6,831'));
-  assert.ok((await evaluate("document.querySelector('#detail-values').textContent")).includes('7 个 · 悬停时光点高亮'));
+  assert.ok((await evaluate("document.querySelector('#detail-values').textContent")).includes('7 个'));
   await evaluate("document.querySelector('#detail-close').click()");
   assert.equal(await evaluate("document.querySelector('#detail').hidden"), true);
   console.log('PASS label click opens the sourced event detail');
