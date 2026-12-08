@@ -1,5 +1,7 @@
 # 数据说明
 
+当前展示入口：[V4 暗场星图](https://pseudopau.github.io/Eveneedle/v4/)。V4 与保留的 V3 共用本文件所述数据；V4 的目录搜索只检索目录，不过滤画布。
+
 ## 收录范围
 
 当前收录 520 个事件，从宇宙大爆炸到 2026 年，覆盖五类：
@@ -27,6 +29,15 @@
 | `personal` | 我的事件 | `#272923`（保留给本地扩展） |
 
 这是 520 个事件的第一版，后续继续扩充。收录标准是：跨时代叙事中有辨识度、能给出可核查来源、在时间或地点上能说明一个变化。
+
+## 数据来源与许可说明
+
+- Wikidata 主命名空间的结构化数据使用 [CC0](https://www.wikidata.org/wiki/Wikidata:Copyright)。这不包括其页面上所有文字或外链内容。
+- DBpedia 公布的数据许可为 [CC BY-SA 3.0 / GFDL](https://www.dbpedia.org/imprint/)。本仓库保留逐项 Wikipedia 来源，并补充原 DBpedia 资源链接以便追溯；再分发时应保留归属与适用许可。
+- Wikipedia 的文字内容适用其[使用条款](https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use)。教科书补充条目已保留具体来源，不将它们统一声称为 CC0。
+- 各机构原始文章保留其自己的许可。本项目链接资料，不复制来源图像；引用不等于取得第三方图像使用权。本说明不为整个仓库另行指定一个统一许可。
+
+既有自动导入文件没有保留完整查询脚本、抓取批次或精确版本标识。当前只能按逐项来源追溯，不能声称可复现原始抓取，也不能以结构测试替代史实审核。后续数据维护应补充这些 provenance 字段。
 
 ## 时间字段
 
@@ -89,8 +100,8 @@ rights global health climate computing cern industry
 
 ```js
 record(
-  'id', '标题', {date: '1914-07-28'}, 'history',
-  '波斯尼亚萨拉热窝', [43.86, 18.43],
+  'new-event-id', '有来源的事件标题', {date: '2020-03-11'}, 'history',
+  '瑞士日内瓦（声明机构参考点）', [46.23, 6.13],
   '说明：这个点代表什么，不代表什么。',
   'https://example.org/source', '来源机构',
   '1914-07-28；城市参考点'

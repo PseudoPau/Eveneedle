@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-08T15:09:38.082Z",
+  "checks": [
+    "V4 loads all 520 records, starts with a closed inert catalog and exposes native keyboard event buttons",
+    "Actual keyboard input and pointer drag rotate the rendered canvas without changing the event set",
+    "Catalog search leaves the canvas intact; empty state, focus preview and Enter open a sourced event with precision",
+    "Category/region color state is explicit; a real origin change recomputes the same 520-event geometry",
+    "The page links to data, provenance, README, V3, Atlas and the source essay without embedding Spark",
+    "320/390/768 screens keep the toolbar visible, have no horizontal overflow and support real touch rotation and bottom catalog",
+    "No uncaught page errors or failed resource logs"
+  ],
+  "errors": []
+}

@@ -10,7 +10,7 @@ const read = name => fs.readFile(path.join(root, name), 'utf8');
 const modules = await Promise.all(['src/extras.js', 'src/textbook.js', 'src/events.js', 'src/model.js', 'src/drawing.js', 'src/app.js'].map(read));
 
 // The page is deliberately one self-contained HTML file. Strip module syntax so the
-// four source modules can be concatenated in dependency order. Import aliases are not
+// source modules can be concatenated in dependency order. Import aliases are not
 // supported by this tiny bundler; keep imports unaliased in src/.
 const js = modules.map(m => m.replace(/^import[\s\S]*?from\s+['"][^'"]+['"];?\r?\n/gm, '').replace(/^export /gm, '')).join('\n');
 if (/(^|\n)\s*(import|export)\s/.test(js)) throw Error('bundler left module syntax behind; keep src/ imports unaliased and flat');

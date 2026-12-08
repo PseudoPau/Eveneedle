@@ -3,13 +3,14 @@
   "private": true,
   "type": "module",
   "version": "3.0.0",
-  "description": "一座斜着的时间装置：公元 0 年时间盘、远古倒锥、近现代梭形；悬停高亮相关事件。",
+  "description": "独立三维事件图：V4 暗场星图与保留的 V3 白底刻度版；520 个事件、斜置时间轴、可修改观察原点。",
   "scripts": {
     "build": "node scripts/build.mjs",
     "pretest": "node scripts/build.mjs",
     "test": "node --test tests/model.test.mjs",
     "pretest:browser": "node scripts/build.mjs",
     "test:browser": "node tests/browser.test.mjs",
-    "start": "python3 -m http.server 4361 --bind 127.0.0.1"
+    "start": "python3 -m http.server 4361 --bind 127.0.0.1",
+    "test:v4": "node tests/v4-browser.mjs"
   }
 }
