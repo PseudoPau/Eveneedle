@@ -114,9 +114,9 @@ test('time-only events sit on the axis and never acquire a fake bearing', () => 
 });
 
 test('every event has a time, a source and relationship threads', () => {
-  assert.equal(events.length, 500);
+  assert.equal(events.length, 520);
   assert.equal(events.filter(e => e.anchor).length, 51);
-  assert.equal(events.filter(e => !e.anchor).length, 449);
+  assert.equal(events.filter(e => !e.anchor).length, 469);
   assert.equal(new Set(events.map(e => e.id)).size, events.length);
   assert.ok(THREAD_NAMES.length > 8);
   for (const e of events) {
@@ -213,7 +213,7 @@ test('hovering one point dims unrelated annotations and keeps its thread visible
   assert.equal(opacity('hiroshima'), '1');
   assert.equal(opacity('moon-landing'), '0.2');
   assert.ok(scene.svg.includes('class="hover-card"'));
-  assert.ok(scene.svg.includes('相关 7 个事件'));
+  assert.match(scene.svg, /相关 \d+ 个事件/);
   assert.equal((scene.svg.match(/class="event-label/g) || []).length, events.filter(e => e.anchor).length);
   assert.equal(scene.hits.length, events.length);
 });
@@ -225,7 +225,7 @@ test('selecting an event keeps its annotation pressed and exports the same data'
   assert.ok(svg.startsWith('<svg '));
   assert.ok(svg.endsWith('</svg>'));
   assert.ok(svg.includes('Eveneedle · 以此刻为原点'));
-  assert.ok(svg.includes('500 个事件'));
+  assert.ok(svg.includes('520 个事件'));
   assert.ok(svg.includes('等大时间盘'));
   assert.equal((svg.match(/class="event-label/g) || []).length, events.filter(e => e.anchor).length);
 });

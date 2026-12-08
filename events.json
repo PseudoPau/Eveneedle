@@ -9530,6 +9530,426 @@
       ],
       "date": "2026-10-19",
       "anchor": false
+    },
+    {
+      "id": "tb-babylon",
+      "title": "巴比伦与《汉谟拉比法典》",
+      "year": -1754,
+      "category": "history",
+      "place": "巴比伦 · 32.54, 44.42",
+      "point": {
+        "lat": 32.54,
+        "lon": 44.42
+      },
+      "note": "古巴比伦王汉谟拉比颁布法典，把法律条文刻在石柱上。",
+      "source": "https://en.wikipedia.org/wiki/Code_of_Hammurabi",
+      "authority": "Wikipedia",
+      "precision": "约公元前 1754 年",
+      "threads": [
+        "empire",
+        "writing",
+        "middle-east"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-oracle-bones",
+      "title": "殷墟甲骨文",
+      "year": -1250,
+      "category": "culture",
+      "place": "安阳 · 36.12, 114.31",
+      "point": {
+        "lat": 36.12,
+        "lon": 114.31
+      },
+      "note": "商代晚期在龟甲和兽骨上占卜记事，形成成熟的汉字系统。",
+      "source": "https://en.wikipedia.org/wiki/Oracle_bone",
+      "authority": "Wikipedia",
+      "precision": "约公元前 1250 年",
+      "threads": [
+        "china",
+        "writing",
+        "asia"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-zhou",
+      "title": "周武王伐纣",
+      "year": -1046,
+      "category": "history",
+      "place": "牧野 · 34.75, 111.20",
+      "point": {
+        "lat": 34.75,
+        "lon": 111.2
+      },
+      "note": "周武王在牧野击败商纣，建立周朝，奠定礼乐封建秩序。",
+      "source": "https://en.wikipedia.org/wiki/Battle_of_Muye",
+      "authority": "Wikipedia",
+      "precision": "约公元前 1046 年",
+      "threads": [
+        "china",
+        "empire",
+        "asia"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-gaugamela",
+      "title": "高加米拉战役",
+      "year": -331,
+      "category": "history",
+      "place": "高加米拉 · 36.56, 43.44",
+      "point": {
+        "lat": 36.56,
+        "lon": 43.44
+      },
+      "note": "亚历山大大帝击败波斯王大流士三世，随后进入巴比伦。",
+      "source": "https://en.wikipedia.org/wiki/Battle_of_Gaugamela",
+      "authority": "Wikipedia",
+      "precision": "公元前 331 年",
+      "threads": [
+        "empire",
+        "war",
+        "middle-east"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-maurya",
+      "title": "孔雀王朝建立",
+      "year": -322,
+      "category": "history",
+      "place": "华氏城 · 25.61, 85.14",
+      "point": {
+        "lat": 25.61,
+        "lon": 85.14
+      },
+      "note": "旃陀罗笈多建立孔雀王朝，第一次统一印度次大陆大部。",
+      "source": "https://en.wikipedia.org/wiki/Maurya_Empire",
+      "authority": "Wikipedia",
+      "precision": "约公元前 322 年",
+      "threads": [
+        "empire",
+        "asia",
+        "india"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-aksum",
+      "title": "阿克苏姆王国",
+      "year": 300,
+      "category": "history",
+      "place": "阿克苏姆 · 14.13, 38.72",
+      "point": {
+        "lat": 14.13,
+        "lon": 38.72
+      },
+      "note": "红海贸易与铸币支撑的东非王国，后来皈依基督教。",
+      "source": "https://en.wikipedia.org/wiki/Kingdom_of_Aksum",
+      "authority": "Wikipedia",
+      "precision": "约 300 年",
+      "threads": [
+        "africa",
+        "empire",
+        "trade"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-tikal",
+      "title": "蒂卡尔",
+      "year": 400,
+      "category": "history",
+      "place": "蒂卡尔 · 17.22, -89.62",
+      "point": {
+        "lat": 17.22,
+        "lon": -89.62
+      },
+      "note": "玛雅低地的重要城邦，王朝碑铭记录了长期的政治与战争。",
+      "source": "https://en.wikipedia.org/wiki/Tikal",
+      "authority": "Wikipedia",
+      "precision": "约 400 年",
+      "threads": [
+        "americas",
+        "cities",
+        "empire"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-angkor",
+      "title": "吴哥王朝",
+      "year": 802,
+      "category": "history",
+      "place": "吴哥 · 13.41, 103.87",
+      "point": {
+        "lat": 13.41,
+        "lon": 103.87
+      },
+      "note": "阇耶跋摩二世建立吴哥王朝，后来营建吴哥窟。",
+      "source": "https://en.wikipedia.org/wiki/Khmer_Empire",
+      "authority": "Wikipedia",
+      "precision": "约 802 年",
+      "threads": [
+        "asia",
+        "empire",
+        "cities"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-house-wisdom",
+      "title": "智慧宫",
+      "year": 830,
+      "category": "science",
+      "place": "巴格达 · 33.31, 44.36",
+      "point": {
+        "lat": 33.31,
+        "lon": 44.36
+      },
+      "note": "阿拔斯王朝在巴格达组织翻译希腊、波斯和印度学术，推动数学与天文学。",
+      "source": "https://en.wikipedia.org/wiki/House_of_Wisdom",
+      "authority": "Wikipedia",
+      "precision": "约 830 年",
+      "threads": [
+        "science",
+        "writing",
+        "middle-east"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-cahokia",
+      "title": "卡霍基亚",
+      "year": 1050,
+      "category": "history",
+      "place": "卡霍基亚 · 38.66, -90.06",
+      "point": {
+        "lat": 38.66,
+        "lon": -90.06
+      },
+      "note": "密西西比河谷的土丘城市，是前哥伦布时期北美最大的聚落之一。",
+      "source": "https://en.wikipedia.org/wiki/Cahokia",
+      "authority": "Wikipedia",
+      "precision": "约 1050 年",
+      "threads": [
+        "americas",
+        "cities",
+        "trade"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-great-zimbabwe",
+      "title": "大津巴布韦",
+      "year": 1100,
+      "category": "history",
+      "place": "大津巴布韦 · -20.27, 30.93",
+      "point": {
+        "lat": -20.27,
+        "lon": 30.93
+      },
+      "note": "绍纳王国以石构建筑和黄金贸易闻名，是南部非洲的重要中心。",
+      "source": "https://en.wikipedia.org/wiki/Great_Zimbabwe",
+      "authority": "Wikipedia",
+      "precision": "约 1100 年",
+      "threads": [
+        "africa",
+        "cities",
+        "trade"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-magna-carta",
+      "title": "《大宪章》",
+      "date": "1215-06-15",
+      "category": "history",
+      "place": "兰尼米德 · 51.44, -0.56",
+      "point": {
+        "lat": 51.44,
+        "lon": -0.56
+      },
+      "note": "英格兰贵族迫使约翰王签署宪章，限制王权并确立部分法律程序。",
+      "source": "https://en.wikipedia.org/wiki/Magna_Carta",
+      "authority": "Wikipedia",
+      "precision": "1215-06-15",
+      "threads": [
+        "europe",
+        "politics",
+        "law"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-tenochtitlan",
+      "title": "特诺奇蒂特兰",
+      "year": 1325,
+      "category": "history",
+      "place": "墨西哥城 · 19.43, -99.13",
+      "point": {
+        "lat": 19.43,
+        "lon": -99.13
+      },
+      "note": "阿兹特克人在特斯科科湖岛上建城，后来成为帝国首都。",
+      "source": "https://en.wikipedia.org/wiki/Tenochtitlan",
+      "authority": "Wikipedia",
+      "precision": "约 1325 年",
+      "threads": [
+        "americas",
+        "cities",
+        "empire"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-zheng-he",
+      "title": "郑和下西洋",
+      "year": 1405,
+      "category": "history",
+      "place": "南京 · 32.06, 118.80",
+      "point": {
+        "lat": 32.06,
+        "lon": 118.8
+      },
+      "note": "明成祖派郑和率船队远航东南亚、印度洋和东非，展开大规模海上交流。",
+      "source": "https://en.wikipedia.org/wiki/Zheng_He",
+      "authority": "Wikipedia",
+      "precision": "1405 年起",
+      "threads": [
+        "china",
+        "asia",
+        "trade"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-machu-picchu",
+      "title": "马丘比丘",
+      "year": 1450,
+      "category": "history",
+      "place": "马丘比丘 · -13.16, -72.55",
+      "point": {
+        "lat": -13.16,
+        "lon": -72.55
+      },
+      "note": "印加王室在山脊上营建的宫殿与祭祀建筑群。",
+      "source": "https://en.wikipedia.org/wiki/Machu_Picchu",
+      "authority": "Wikipedia",
+      "precision": "约 1450 年",
+      "threads": [
+        "americas",
+        "cities",
+        "empire"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-columbus",
+      "title": "哥伦布抵达美洲",
+      "date": "1492-10-12",
+      "category": "history",
+      "place": "圣萨尔瓦多岛 · 24.05, -74.50",
+      "point": {
+        "lat": 24.05,
+        "lon": -74.5
+      },
+      "note": "哥伦布船队横渡大西洋抵达巴哈马群岛，开启欧洲与美洲的持续接触。",
+      "source": "https://en.wikipedia.org/wiki/Voyages_of_Christopher_Columbus",
+      "authority": "Wikipedia",
+      "precision": "1492-10-12",
+      "threads": [
+        "americas",
+        "europe",
+        "exploration"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-gama",
+      "title": "达伽马抵达印度",
+      "date": "1498-05-20",
+      "category": "history",
+      "place": "科泽科德 · 11.25, 75.78",
+      "point": {
+        "lat": 11.25,
+        "lon": 75.78
+      },
+      "note": "葡萄牙船队绕过好望角抵达印度西南海岸，打通欧洲直达印度洋的航线。",
+      "source": "https://en.wikipedia.org/wiki/Vasco_da_Gama",
+      "authority": "Wikipedia",
+      "precision": "1498-05-20",
+      "threads": [
+        "asia",
+        "europe",
+        "exploration"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-panipat",
+      "title": "第一次帕尼帕特战役",
+      "date": "1526-04-21",
+      "category": "history",
+      "place": "帕尼帕特 · 29.39, 76.97",
+      "point": {
+        "lat": 29.39,
+        "lon": 76.97
+      },
+      "note": "巴布尔击败德里苏丹国，建立莫卧儿帝国。",
+      "source": "https://en.wikipedia.org/wiki/First_Battle_of_Panipat",
+      "authority": "Wikipedia",
+      "precision": "1526-04-21",
+      "threads": [
+        "asia",
+        "empire",
+        "war"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-copernicus",
+      "title": "《天球运行论》出版",
+      "year": 1543,
+      "category": "science",
+      "place": "弗龙堡 · 54.35, 18.65",
+      "point": {
+        "lat": 54.35,
+        "lon": 18.65
+      },
+      "note": "哥白尼提出日心模型，改变欧洲天文学与宇宙论的基础。",
+      "source": "https://en.wikipedia.org/wiki/De_revolutionibus_orbium_coelestium",
+      "authority": "Wikipedia",
+      "precision": "1543 年",
+      "threads": [
+        "science",
+        "europe",
+        "cosmos"
+      ],
+      "anchor": false
+    },
+    {
+      "id": "tb-tokugawa",
+      "title": "江户幕府建立",
+      "year": 1603,
+      "category": "history",
+      "place": "江户 · 35.68, 139.69",
+      "point": {
+        "lat": 35.68,
+        "lon": 139.69
+      },
+      "note": "德川家康受封征夷大将军，开启江户幕府两百余年的统治。",
+      "source": "https://en.wikipedia.org/wiki/Tokugawa_shogunate",
+      "authority": "Wikipedia",
+      "precision": "1603 年",
+      "threads": [
+        "asia",
+        "politics",
+        "empire"
+      ],
+      "anchor": false
     }
   ]
 }

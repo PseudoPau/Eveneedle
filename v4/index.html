@@ -59,7 +59,7 @@ dialog{width:min(430px,calc(100vw - 32px));background:#0d131e;color:var(--ink);b
     <button id="origin-tag" class="origin-tag" type="button" aria-label="修改观察原点"><b>原点 / ORIGIN</b><span id="origin-name">Ann Arbor</span><small id="origin-coord">42.28°, -83.74°</small></button>
     <div class="axis-key"><b>t</b> ↓ 远古 · ↑ 2026<br><b>粗细</b> 远古短粗 · 现代长细<br><b>0</b> 公元 0 年刻度</div>
     <div class="legend" id="legend"></div>
-    <div class="hint">拖动旋转 · 滚轮缩放 · 悬停星点 · 目录浏览 500 个事件</div>
+    <div class="hint">拖动旋转 · 滚轮缩放 · 悬停星点 · 目录浏览全部事件</div>
     <div class="card" id="card"></div>
     <div class="detail" id="detail"><button id="detail-close" aria-label="关闭">×</button><p class="meta" id="detail-meta"></p><h3 id="detail-title"></h3><p id="detail-note"></p><a id="detail-source" target="_blank" rel="noopener noreferrer"></a></div>
   </section>
@@ -134,14 +134,6 @@ function drawAxis(){
   const z=project(orbitPoint(axisPoint(0),view.yaw,view.pitch),view,w,h);
   ctx.strokeStyle='#f2dfb8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(z[0]-4,z[1]);ctx.lineTo(z[0]+4,z[1]);ctx.stroke();
   ctx.fillStyle='#f2dfb8';ctx.font='600 11px -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif';ctx.fillText('0',z[0]+8,z[1]-7);
-  // A compass cross at the year-zero plane; no ring, just four directions.
-  ctx.save();ctx.strokeStyle='rgba(215,194,155,.5)';ctx.fillStyle='rgba(215,194,155,.78)';ctx.lineWidth=.8;ctx.font='10px -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif';
-  for(const [a,label] of [[0,'N 北'],[90,'E 东'],[180,'S 南'],[270,'W 西']]){
-    const p=project(orbitPoint(radialPoint(a*Math.PI/180,78,0),view.yaw,view.pitch),view,w,h);
-    ctx.beginPath();ctx.moveTo(z[0],z[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,p[0],p[1]-8);
-  }
-  ctx.restore();
   // Origin marker: a cross, and a DOM label placed at its projection.
   ctx.save();ctx.strokeStyle='#f0c674';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(z[0]-5,z[1]);ctx.lineTo(z[0]+5,z[1]);ctx.moveTo(z[0],z[1]-5);ctx.lineTo(z[0],z[1]+5);ctx.stroke();ctx.restore();
   const tag=document.getElementById('origin-tag'); if(tag){tag.style.left=Math.min(w-220,Math.max(4,z[0]+10))+'px';tag.style.top=Math.min(h-46,Math.max(8,z[1]-34))+'px';}
@@ -152,8 +144,28 @@ function drawAxis(){
     ctx.fillStyle='#d7c29b';ctx.fillText(label,p[0]+10,p[1]+4);
   }
 }
+function drawCompass(){
+  const o=project(orbitPoint(axisPoint(0),view.yaw,view.pitch),view,w,h);
+  const size=Math.max(28,Math.min(46,w/35));
+  ctx.save();ctx.strokeStyle='rgba(215,194,155,.18)';ctx.lineWidth=1;
+  for(const [a,label] of [[0,'N 北'],[90,'E 东'],[180,'S 南'],[270,'W 西']]){
+    const p=project(orbitPoint(radialPoint(a*Math.PI/180,120,0),view.yaw,view.pitch),view,w,h);
+    let dx=p[0]-o[0],dy=p[1]-o[1];const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
+    const cand=[];
+    if(dx>0)cand.push((w-72-o[0])/dx); else if(dx<0)cand.push((72-o[0])/dx);
+    if(dy>0)cand.push((h-72-o[1])/dy); else if(dy<0)cand.push((72-o[1])/dy);
+    const t=Math.max(0,Math.min(...cand.filter(v=>v>0),Math.hypot(w,h)));
+    const ex=o[0]+dx*t,ey=o[1]+dy*t;
+    ctx.beginPath();ctx.moveTo(o[0],o[1]);ctx.lineTo(ex,ey);ctx.stroke();
+    ctx.globalAlpha=1;ctx.fillStyle='rgba(242,234,216,.14)';ctx.font=`900 ${size}px -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+    const lx=Math.max(80,Math.min(w-80,ex-dx*58)),ly=Math.max(60,Math.min(h-50,ey-dy*58));
+    ctx.fillText(label,lx,ly);
+  }
+  ctx.restore();
+}
 function draw(){
   ctx.clearRect(0,0,w,h);
+  drawCompass();
   drawAxis();
   const rel=hovered?relatedIds(hovered):new Set();
   if(hovered){

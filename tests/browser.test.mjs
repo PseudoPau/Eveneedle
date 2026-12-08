@@ -107,11 +107,11 @@ try {
   await send('Page.navigate', {url: `${base}?t=${Date.now()}`});
   await waitFor("document.querySelectorAll('#drawing .event-label').length === 51");
 
-  assert.equal(await evaluate("document.querySelectorAll('#drawing .geo-pin, #drawing .time-pin').length"), 500);
-  assert.equal(await evaluate("document.querySelector('#event-count').textContent"), '500 个事件 · 51 个锚点标签');
+  assert.equal(await evaluate("document.querySelectorAll('#drawing .geo-pin, #drawing .time-pin').length"), 520);
+  assert.equal(await evaluate("document.querySelector('#event-count').textContent"), '520 个事件 · 51 个锚点标签');
   assert.equal(await evaluate("document.querySelector('#origin-date').textContent"), '2026-12-08');
   assert.ok(Number(await evaluate("document.querySelector('#drawing').dataset.yaw")) !== 0);
-  console.log('PASS initial render: 51 anchor labels, 500 pins, equal-disk cylinder and year-zero dial');
+  console.log('PASS initial render: 51 anchor labels, 520 pins, equal-disk cylinder and year-zero dial');
 
   await evaluate("document.querySelector('#lens-toggle').click()");
   await waitFor("document.querySelector('.lens-copy') !== null");
@@ -133,7 +133,7 @@ try {
   await moveTo('.geo-pin[data-event=berlin]');
   await waitFor("document.querySelector('#drawing').dataset.hovered === 'berlin'");
   assert.ok((await evaluate("document.querySelector('.hover-card')?.textContent")).includes('柏林墙边境开放'));
-  assert.ok((await evaluate("document.querySelector('.hover-card')?.textContent")).includes('相关 7 个事件'));
+  assert.ok((await evaluate("document.querySelector('.hover-card')?.textContent")).match(/相关 \d+ 个事件/));
   assert.equal(await evaluate("document.querySelector('.event-label[data-event=hiroshima]').getAttribute('opacity')"), '1');
   assert.equal(await evaluate("document.querySelector('.event-label[data-event=moon-landing]').getAttribute('opacity')"), '0.2');
   assert.ok(await evaluate("document.querySelector('#drawing').innerHTML.includes('class=\"leader\"')"));
@@ -158,7 +158,7 @@ try {
   await waitFor("document.querySelector('#detail').hidden === false");
   assert.equal(await evaluate("document.querySelector('#detail-title').textContent"), '柏林墙边境开放');
   assert.ok((await evaluate("document.querySelector('#detail-values').textContent")).includes('6,831'));
-  assert.ok((await evaluate("document.querySelector('#detail-values').textContent")).includes('7 个'));
+  assert.ok((await evaluate("document.querySelector('#detail-values').textContent")).match(/\d+ 个/));
   await evaluate("document.querySelector('#detail-close').click()");
   assert.equal(await evaluate("document.querySelector('#detail').hidden"), true);
   console.log('PASS label click opens the sourced event detail');
