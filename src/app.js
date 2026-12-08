@@ -4,6 +4,7 @@ import { drawScene, exportDrawing } from './drawing.js';
 const $ = s => document.querySelector(s), drawing = $('#drawing');
 const initialView = () => ({ yaw: 1.05, pitch: -.1, zoom: 1, panX: 0, panY: 0 });
 let origin = { ...DEFAULT_ORIGIN }, view = initialView(), selected = null, hovered = null;
+let lensOn = false, lensPos = null;
 let width = 1440, height = 1000, hits = [];
 try { const saved = JSON.parse(localStorage.getItem('eveneedle-origin-v1') || 'null'); if (validOrigin(saved)) origin = saved; } catch {}
 
@@ -11,7 +12,8 @@ function render() {
   width = Math.max(1100, drawing.clientWidth); height = drawing.clientHeight;
   drawing.setAttribute('viewBox', `0 0 ${width} ${height}`);
   try {
-    const scene = drawScene(events, origin, view, { width, height, selected, hovered });
+    const lens = lensOn && lensPos ? { ...lensPos, scale: 1.9, radius: Math.min(160, Math.max(100, width * .1)) } : null;
+    const scene = drawScene(events, origin, view, { width, height, selected, hovered, lens });
     drawing.innerHTML = scene.svg;
     hits = scene.hits;
     $('#event-count').textContent = `${events.length} 个事件 · 全部挂在时间轴上`;
@@ -27,6 +29,7 @@ function render() {
   drawing.dataset.zoom = String(view.zoom);
   drawing.dataset.selected = selected || '';
   drawing.dataset.hovered = hovered || '';
+  drawing.dataset.lens = lensOn ? '1' : '0';
   $('#origin-open').textContent = `${origin.name.toUpperCase()} · ${Math.abs(origin.lat)}°${origin.lat >= 0 ? 'N' : 'S'} / ${Math.abs(origin.lon)}°${origin.lon >= 0 ? 'E' : 'W'}`;
 }
 
@@ -36,10 +39,13 @@ function updateHover(id) {
   render();
 }
 
-function nearestHit(clientX, clientY) {
+function toSvg(clientX, clientY) {
   const rect = drawing.getBoundingClientRect();
-  const x = (clientX - rect.left) * (width / rect.width);
-  const y = (clientY - rect.top) * (height / rect.height);
+  return { x: (clientX - rect.left) * (width / rect.width), y: (clientY - rect.top) * (height / rect.height) };
+}
+
+function nearestHit(clientX, clientY) {
+  const { x, y } = toSvg(clientX, clientY);
   let best = null, bestDistance = 24;
   for (const hit of hits) {
     const d = Math.hypot(hit.x - x, hit.y - y);
@@ -48,11 +54,44 @@ function nearestHit(clientX, clientY) {
   return best;
 }
 
+function moveLensDom() {
+  if (!lensOn || !lensPos) return;
+  const radius = Math.min(160, Math.max(100, width * .1));
+  const cx = Math.max(radius + 6, Math.min(width - radius - 6, lensPos.x));
+  const cy = Math.max(radius + 6, Math.min(height - radius - 6, lensPos.y));
+  const bg = drawing.querySelector('#lens-bg');
+  if (!bg) return;
+  for (const id of ['lens-bg', 'lens-rim', 'lens-clip-circle']) {
+    const el = drawing.querySelector('#' + id);
+    if (el) { el.setAttribute('cx', String(cx)); el.setAttribute('cy', String(cy)); }
+  }
+  drawing.querySelector('#lens-transform')?.setAttribute('transform', `translate(${cx} ${cy}) scale(1.9) translate(${-cx} ${-cy})`);
+}
+
 function hoverAt(event) {
   // Labels are unambiguous targets; points are resolved by screen distance so
   // overlapping pins do not simply hand the hover to whichever was drawn last.
+  const { x, y } = toSvg(event.clientX, event.clientY);
+  if (lensOn) lensPos = { x, y };
   const label = event.target.closest?.('.event-label')?.dataset.event;
-  updateHover(label || nearestHit(event.clientX, event.clientY));
+  const id = label || nearestHit(event.clientX, event.clientY);
+  if (id !== hovered) updateHover(id);
+  else if (lensOn) {
+    if (!drawing.querySelector('#lens-bg')) render();
+    else moveLensDom();
+  }
+}
+
+function toggleLens() {
+  lensOn = !lensOn;
+  if (lensOn && !lensPos) lensPos = { x: width * .5, y: height * .5 };
+  $('#lens-toggle').setAttribute('aria-pressed', String(lensOn));
+  render();
+}
+
+function zoomBy(factor) {
+  view.zoom = clamp(view.zoom * factor, .5, 4);
+  render();
 }
 
 function select(id, focus = false) {
@@ -82,6 +121,9 @@ function select(id, focus = false) {
 function closeDetail() { selected = null; $('#detail').hidden = true; render(); }
 $('#detail-close').onclick = closeDetail;
 $('#reset').onclick = () => { view = initialView(); closeDetail(); updateHover(null); };
+$('#zoom-in').onclick = () => zoomBy(1.25);
+$('#zoom-out').onclick = () => zoomBy(.8);
+$('#lens-toggle').onclick = toggleLens;
 
 const pointers = new Map();
 let drag = null, pinchDistance = 0, moved = false;
@@ -104,7 +146,7 @@ drawing.onpointermove = e => {
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 2) {
     const next = separation();
-    if (pinchDistance) view.zoom = clamp(view.zoom * next / pinchDistance, .5, 2.5);
+    if (pinchDistance) view.zoom = clamp(view.zoom * next / pinchDistance, .5, 4);
     pinchDistance = next; moved = true; render(); return;
   }
   if (!drag) return;
@@ -125,24 +167,29 @@ function release(e) {
 }
 drawing.onpointerup = release;
 drawing.onpointercancel = release;
-drawing.onpointerleave = () => { if (!drag) updateHover(null); };
+drawing.onpointerleave = () => {
+  if (drag) return;
+  if (lensOn) { lensPos = null; render(); }
+  updateHover(null);
+};
 drawing.addEventListener('wheel', e => {
   e.preventDefault();
-  view.zoom = clamp(view.zoom * Math.exp(-clamp(e.deltaY, -100, 100) * .002), .5, 2.5);
+  view.zoom = clamp(view.zoom * Math.exp(-clamp(e.deltaY, -100, 100) * .002), .5, 4);
   render();
 }, { passive: false });
 
 drawing.onkeydown = e => {
   const pin = e.target.closest('[data-event]');
   if (pin && ['Enter', ' '].includes(e.key)) { e.preventDefault(); select(pin.dataset.event, true); return; }
+  if (e.key === 'z' || e.key === 'Z') { e.preventDefault(); toggleLens(); return; }
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', '+', '=', '-', '0'].includes(e.key)) {
     e.preventDefault();
     if (e.key === 'ArrowLeft') view.yaw -= .1;
     if (e.key === 'ArrowRight') view.yaw += .1;
     if (e.key === 'ArrowUp') view.pitch = clamp(view.pitch - .06, -.55, .55);
     if (e.key === 'ArrowDown') view.pitch = clamp(view.pitch + .06, -.55, .55);
-    if (e.key === '+' || e.key === '=') view.zoom = clamp(view.zoom * 1.15, .5, 2.5);
-    if (e.key === '-') view.zoom = clamp(view.zoom / 1.15, .5, 2.5);
+    if (e.key === '+' || e.key === '=') view.zoom = clamp(view.zoom * 1.15, .5, 4);
+    if (e.key === '-') view.zoom = clamp(view.zoom / 1.15, .5, 4);
     if (e.key === '0') view = initialView();
     render(); drawing.focus({ preventScroll: true });
   }

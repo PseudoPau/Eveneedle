@@ -184,6 +184,23 @@ test('labels are escaped and every event gets exactly one label and one pin', ()
   for (const e of events) assert.ok(scene.svg.includes(`data-event="${e.id}"`), e.id);
 });
 
+test('the rest dial is faint and the hover dial lives in the event plane', () => {
+  const rest = drawScene(events, DEFAULT_ORIGIN, view);
+  assert.ok(rest.svg.includes('class="base-dial"'));
+  assert.ok(!rest.svg.includes('class="local-dial"'));
+  const hover = drawScene(events, DEFAULT_ORIGIN, view, {hovered: 'berlin'});
+  assert.ok(!hover.svg.includes('class="base-dial"'));
+  assert.ok(hover.svg.includes('class="local-dial" data-event="berlin"'));
+});
+
+test('the magnifier copies the scene without duplicating the hover card', () => {
+  const scene = drawScene(events, DEFAULT_ORIGIN, view, {hovered: 'berlin', lens: {x: 900, y: 520, scale: 1.9, radius: 140}});
+  assert.ok(scene.svg.includes('class="lens-copy"'));
+  assert.ok(scene.svg.includes('id="lens-bg"'));
+  assert.ok(scene.svg.includes('id="lens-rim"'));
+  assert.equal((scene.svg.match(/class="hover-card"/g) || []).length, 1);
+});
+
 test('hovering one point dims unrelated annotations and keeps its thread visible', () => {
   const scene = drawScene(events, DEFAULT_ORIGIN, view, {hovered: 'berlin'});
   const opacity = id => scene.svg.match(new RegExp(`<g class="event-label[^"]*" data-event="${id}"[^>]*opacity="([^"]+)"`))?.[1];

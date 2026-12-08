@@ -113,6 +113,23 @@ try {
   assert.ok(Number(await evaluate("document.querySelector('#drawing').dataset.yaw")) !== 0);
   console.log('PASS initial render: 51 labels, 51 pins, slanted spindle and year-zero disk');
 
+  await evaluate("document.querySelector('#lens-toggle').click()");
+  await waitFor("document.querySelector('.lens-copy') !== null");
+  assert.equal(await evaluate("document.querySelector('#lens-toggle').getAttribute('aria-pressed')"), 'true');
+  assert.ok((await evaluate("document.querySelectorAll('#drawing .event-label').length")) > 51);
+  const lensBefore = await evaluate("document.querySelector('#lens-bg').getAttribute('cx')");
+  await moveTo('.geo-pin[data-event=apollo-launch]');
+  await new Promise(resolve => setTimeout(resolve, 400));
+  assert.notEqual(await evaluate("document.querySelector('#lens-bg').getAttribute('cx')"), lensBefore);
+  await evaluate("document.querySelector('#lens-toggle').click()");
+  await waitFor("document.querySelector('.lens-copy') === null");
+  assert.equal(await evaluate("document.querySelectorAll('#drawing .event-label').length"), 51);
+  const zoomBefore = Number(await evaluate("document.querySelector('#drawing').dataset.zoom"));
+  await evaluate("document.querySelector('#zoom-in').click()");
+  assert.ok(Number(await evaluate("document.querySelector('#drawing').dataset.zoom")) > zoomBefore);
+  await evaluate("document.querySelector('#reset').click()");
+  console.log('PASS direct zoom and a pointer-following magnifier that leaves the hover card single');
+
   await moveTo('.geo-pin[data-event=berlin]');
   await waitFor("document.querySelector('#drawing').dataset.hovered === 'berlin'");
   assert.ok((await evaluate("document.querySelector('.hover-card')?.textContent")).includes('柏林墙边境开放'));

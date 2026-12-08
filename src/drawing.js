@@ -29,7 +29,7 @@ function convexHull(points) {
   return lower.slice(0, -1).concat(upper.slice(0, -1));
 }
 
-export function drawScene(data, origin, view, { width = 1440, height = 1000, selected = null, hovered = null } = {}) {
+export function drawScene(data, origin, view, { width = 1440, height = 1000, selected = null, hovered = null, lens = null } = {}) {
   const yaw = view.yaw || 0, pitch = view.pitch || 0;
   const P = p => project(orbitPoint(p, yaw, pitch), view, width, height);
   const xy = p => { const [x, y] = P(p); return `${n(x)},${n(y)}`; };
@@ -41,12 +41,6 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
   const ring = (radius, s, color = '#d6dee8', dash = '', weight = .9) => {
     const pts = Array.from({ length: 97 }, (_, i) => xy(radialPoint(i * Math.PI / 48, radius, s))).join(' ');
     return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="${weight}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
-  };
-  const annulus = (inner, outer, s = 0, fill = '#f0f5fa', opacity = .55) => {
-    const points = [];
-    for (let i = 0; i <= 96; i++) points.push(xy(radialPoint(i * Math.PI / 48, outer, s)));
-    for (let i = 96; i >= 0; i--) points.push(xy(radialPoint(i * Math.PI / 48, inner, s)));
-    return `<polygon points="${points.join(' ')}" fill="${fill}" fill-opacity="${opacity}" stroke="none"/>`;
   };
 
   const mapped = data.map(e => ({ e, ...coordinates(e, origin) }));
@@ -76,12 +70,53 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
   });
   const hull = convexHull([...topRing, ...baseRing]);
   svg += `<polygon points="${hull.map(p => `${n(p[0])},${n(p[1])}`).join(' ')}" fill="#eef4fa" fill-opacity=".34" stroke="#b9c8db" stroke-width=".9" stroke-opacity=".65"/>`;
-  // The year-zero plate is the shared reference plane. The interior is almost
-  // transparent, but a solid outer rim keeps the disk readable as a plate.
-  svg += `<polygon points="${rim}" fill="#f4f7fb" fill-opacity=".07"/>`;
-  svg += annulus(WORLD_RADIUS - 22, WORLD_RADIUS, 0, '#eef4fa', .58);
-  svg += ring(WORLD_RADIUS, 0, '#9fb0c4', '', 1.5);
-  svg += ring(WORLD_RADIUS - 22, 0, '#b8c6d6', '4 5', .9);
+  // A dial is a scale, not a plate. At rest the year-zero dial is a faint tick
+  // ring; when an event is hovered the old dial disappears and a local dial is
+  // drawn in that event's plane, with the same bearing/distance frame.
+  const dialTicks = (s, R, color, major) => {
+    let out = '';
+    for (let deg = 0; deg < 360; deg += 10) {
+      const a = deg * Math.PI / 180, length = deg % 90 === 0 ? 9 : deg % 30 === 0 ? 6 : 3;
+      out += line(radialPoint(a, R - length, s), radialPoint(a, R, s), deg % 90 === 0 ? major : color, '', deg % 90 === 0 ? 1 : .7);
+    }
+    return out;
+  };
+  const baseDial = () => {
+    let out = `<g class="base-dial">`;
+    out += ring(WORLD_RADIUS, 0, '#c2cfdf', '4 6', .9);
+    out += dialTicks(0, WORLD_RADIUS, '#d6e0ea', '#9fb0c4');
+    out += at(radialPoint(0, WORLD_RADIUS + 14, 0), '0', 10, '#9b2b52', 'middle', 500);
+    return out + `</g>`;
+  };
+  const localDial = d => {
+    const R = WORLD_RADIUS * d.env, s = d.s;
+    const fill = Array.from({ length: 97 }, (_, i) => xy(radialPoint(i * Math.PI / 48, R, s))).join(' ');
+    let out = `<polygon points="${fill}" fill="#c73264" fill-opacity=".035"/>`;
+    out += ring(R, s, '#c73264', '', 1.25);
+    out += dialTicks(s, R, '#d8a2b7', '#c73264');
+    for (const km of RING_DISTANCES) {
+      const rr = distanceRadius(km) * d.env;
+      out += ring(rr, s, km === 20000 ? '#8798ab' : '#d6e0ea', km === 20000 ? '' : '4 5', km === 20000 ? 1.1 : .7);
+    }
+    for (let deg = 0; deg < 360; deg += 30) {
+      const a = deg * Math.PI / 180;
+      out += line(axisPoint(s), radialPoint(a, R, s), deg % 90 ? '#e3e9f0' : '#c9d4e1', '', deg % 90 ? .7 : .9);
+    }
+    if (d.located) out += line(axisPoint(s), d.position, '#c73264', '4 5', 1.05, .9);
+    if (R > 150) {
+      for (const [deg, label] of [[0, 'N / 北'], [90, 'E / 东'], [180, 'S / 南'], [270, 'W / 西']]) {
+        out += at(radialPoint(deg * Math.PI / 180, R + 14, s), label, 9.5, '#536278', 'middle', 500);
+      }
+    }
+    if (R > 96) {
+      for (const km of RING_DISTANCES) {
+        const p = radialPoint(300 * Math.PI / 180, distanceRadius(km) * d.env, s);
+        const [x, y] = P(p);
+        out += `<circle cx="${n(x)}" cy="${n(y)}" r="1.8" fill="#7c8a9a"/>` + text(x, y - 5, `${km / 1000}k`, 9, '#697789', 'middle');
+      }
+    }
+    return `<g class="local-dial" data-event="${escapeXML(d.e.id)}">${out}</g>`;
+  };
 
   // The spindle itself: a wire cage through sampled time slices.
   svg += `<g class="structure" opacity="${hovered ? .34 : 1}">`;
@@ -98,28 +133,9 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
     if (year === 0 || t.env < .015) continue;
     svg += ring(WORLD_RADIUS * t.env, t.s, year === TOP_YEAR ? '#b07b91' : '#c0cedf', year === TOP_YEAR ? '' : '3 5', year === TOP_YEAR ? 1.2 : .7);
   }
-
-  // The polar frame lives on the year-zero plate: distance rings, bearing rays,
-  // and the four cardinal marks all rotate with the apparatus.
-  for (const d of RING_DISTANCES) {
-    const radius = distanceRadius(d);
-    svg += ring(radius, 0, d === 20000 ? '#8798ab' : '#ccd7e3', d === 20000 ? '' : '4 5', d === 20000 ? 1.4 : .8);
-  }
-  for (let a = 0; a < 360; a += 30) {
-    const angle = a * Math.PI / 180;
-    svg += line(axisPoint(0), radialPoint(angle, WORLD_RADIUS, 0), a % 90 ? '#e3e9f0' : '#c9d4e1', '', a % 90 ? .8 : 1);
-  }
-  for (const [deg, label] of [[0, 'N / 北'], [90, 'E / 东'], [180, 'S / 南'], [270, 'W / 西']]) {
-    const p = radialPoint(deg * Math.PI / 180, WORLD_RADIUS + 20, 0);
-    svg += at(p, label, 11, '#536278', 'middle', 500);
-  }
-  for (const d of RING_DISTANCES) {
-    const p = radialPoint(235 * Math.PI / 180, distanceRadius(d), 0);
-    const [x, y] = P(p);
-    svg += `<circle cx="${n(x)}" cy="${n(y)}" r="2" fill="#7c8a9a"/>` + text(x, y - 6, `${d / 1000}k km`, 10, '#697789', 'middle');
-  }
+  if (!hovered) svg += baseDial();
   svg += `</g>`;
-
+  if (hovered) { const h = byId.get(hovered); if (h) svg += localDial(h); }
   // Axis, arrow, and the non-uniform time ticks.
   svg += `<g class="axis-layer" opacity="${hovered ? .42 : 1}">`;
   svg += line(axisPoint(-ANCIENT_LEN), axisPoint(MODERN_LEN), '#c73264', '', 2);
@@ -139,9 +155,6 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
   svg += text(ax0 + 20, ay0 - 14, 't · 时间', 12, '#9b2b52', 'start', 500);
   const [bx, by] = P(axisPoint(-ANCIENT_LEN));
   svg += text(bx, by + 18, '宇宙起点', 10, '#9b2b52', 'middle');
-  const [cx, cy] = P(axisPoint(0));
-  svg += `<path d="M${n(cx + 10)},${n(cy + 8)}L${n(cx + 42)},${n(cy - 16)}" stroke="#9b2b52" stroke-width=".8"/>`;
-  svg += `<rect x="${n(cx + 38)}" y="${n(cy - 30)}" width="132" height="19" fill="#fff" opacity=".93"/>` + text(cx + 42, cy - 17, '公元 0 年 · 时间盘', 11, '#9b2b52', 'start', 500);
   svg += `</g>`;
 
   // Relation lines first, then the pins; both are hidden once the hover ends.
@@ -198,7 +211,12 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
     }
   }
 
-  // A small snapped card near the nearest point.
+  svg += `</g>`;
+  const scene = svg;
+
+  // A small snapped card near the nearest point. It stays outside the magnified
+  // copy so the lens magnifies the geometry, not a duplicate tooltip.
+  let card = '';
   if (hovered) {
     const d = byId.get(hovered);
     if (d) {
@@ -211,19 +229,30 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
       const metric = d.located
         ? `${Math.round(d.distance).toLocaleString('zh-CN')} km · ${d.bearing == null ? '方位未定义' : d.bearing.toFixed(1) + '°'}`
         : '仅时间坐标 · 无地表方位';
-      svg += `<g class="hover-card" pointer-events="none">`;
-      svg += `<rect x="${n(bx + 2)}" y="${n(by + 3)}" width="${w}" height="${h}" fill="#24364e" opacity=".08"/>`;
-      svg += `<rect x="${n(bx)}" y="${n(by)}" width="${w}" height="${h}" fill="#fff" stroke="#c73264" stroke-width="1"/>`;
-      svg += text(bx + 12, by + 21, title, 13, '#24364e', 'start', 600);
-      svg += text(bx + 12, by + 39, eventYear(d.e) + ' · ' + metric, 10.5, '#596273');
-      svg += text(bx + 12, by + 56, `相关 ${related.size} 个事件 · 悬停高亮`, 10, '#9b2b52');
-      svg += `</g>`;
+      card += `<g class="hover-card" pointer-events="none">`;
+      card += `<rect x="${n(bx + 2)}" y="${n(by + 3)}" width="${w}" height="${h}" fill="#24364e" opacity=".08"/>`;
+      card += `<rect x="${n(bx)}" y="${n(by)}" width="${w}" height="${h}" fill="#fff" stroke="#c73264" stroke-width="1"/>`;
+      card += text(bx + 12, by + 21, title, 13, '#24364e', 'start', 600);
+      card += text(bx + 12, by + 39, eventYear(d.e) + ' · ' + metric, 10.5, '#596273');
+      card += text(bx + 12, by + 56, `相关 ${related.size} 个事件 · 悬停高亮`, 10, '#9b2b52');
+      card += `</g>`;
     }
   }
-  svg += `</g>`;
 
   const hits = mapped.map(d => ({ id: d.e.id, x: screen.get(d.e.id)[0], y: screen.get(d.e.id)[1], located: d.located, depth: screen.get(d.e.id)[2] }));
-  return { svg, mapped, hits };
+  let lensSvg = '';
+  if (lens) {
+    const radius = clamp(lens.radius || 140, 80, Math.min(width, height) * .22);
+    const cx = clamp(lens.x, radius + 6, width - radius - 6);
+    const cy = clamp(lens.y, radius + 6, height - radius - 6);
+    const k = lens.scale || 1.9;
+    lensSvg += `<defs><clipPath id="lens-clip"><circle id="lens-clip-circle" cx="${n(cx)}" cy="${n(cy)}" r="${n(radius)}"/></clipPath></defs>`;
+    const lensScene = scene.replace(/tabindex="0"/g, 'tabindex="-1"');
+    lensSvg += `<circle id="lens-bg" cx="${n(cx)}" cy="${n(cy)}" r="${n(radius)}" fill="#fff" opacity=".97" pointer-events="none"/>`;
+    lensSvg += `<g class="lens-copy" clip-path="url(#lens-clip)" pointer-events="none" aria-hidden="true"><g id="lens-transform" transform="translate(${n(cx)} ${n(cy)}) scale(${k}) translate(${n(-cx)} ${n(-cy)})">${lensScene}</g></g>`;
+    lensSvg += `<circle id="lens-rim" cx="${n(cx)}" cy="${n(cy)}" r="${n(radius)}" fill="none" stroke="#c73264" stroke-width="1.3" pointer-events="none"/>`;
+  }
+  return { svg: scene + lensSvg + card, mapped, hits };
 }
 
 export function exportDrawing(data, origin, view, selected = null) {
