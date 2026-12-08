@@ -140,7 +140,10 @@ export function coordinates(event, origin = DEFAULT_ORIGIN, maxDistance = MAX_DI
 export function project([x, y, z], view = { zoom: 1, panX: 0, panY: 0 }, width = 1440, height = 1000) {
   const sx = x + .55 * y;
   const sy = -z + .55 * y + .22 * x;
-  const k = Math.min((width - 520) / 780, (height - 160) / 760) * (view.zoom || 1);
+  // Wide SVG views reserve label gutters. Compact V4 canvases have no side labels:
+  // keep their camera scale positive instead of mirroring the scene below 520px.
+  const gutter = 64 + 456 * clamp((width - 390) / 710, 0, 1);
+  const k = Math.min((width - gutter) / 780, (height - 160) / 760) * (view.zoom || 1);
   return [
     width / 2 + sx * k + (view.panX || 0),
     height * .58 + sy * k + (view.panY || 0),

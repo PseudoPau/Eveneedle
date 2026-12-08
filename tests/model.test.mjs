@@ -258,3 +258,13 @@ test('the committed build artifacts are current, self-contained and include the 
   assert.equal((svg.match(/class="event-label/g) || []).length, events.filter(e => e.anchor).length);
   assert.ok(svg.includes('<metadata>'));
 });
+
+test('compact canvas camera stays positive and preserves wide-view projection', () => {
+  for (const width of [320,390,520,768,900,1100,1440]) {
+    const o=project([0,0,0],{zoom:1},width,800), x=project([1,0,0],{zoom:1},width,800);
+    assert.ok(x[0]>o[0], `positive scale at ${width}px`);
+    assert.ok(x.every(Number.isFinite));
+  }
+  const p=project([10,0,0],{zoom:1},1440,1000);
+  assert.equal(p[0],720+10*Math.min(920/780,840/760));
+});

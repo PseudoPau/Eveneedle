@@ -4,285 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
+<meta name="description" content="Eveneedle V4：520 个跨时代事件同时呈现于一条斜置时间轴。距离为半径、方位为角度，旋转、悬停关系与切换观察原点。">
+<link rel="canonical" href="https://pseudopau.github.io/Eveneedle/v4/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 28L22 4' stroke='%23f0c674' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%236ea8ff'/%3E%3C/svg%3E">
 <title>Eveneedle V4 · 暗场星图原型</title>
-<style>
-:root{--bg:#070a11;--panel:#0d121c;--line:#222b3a;--ink:#f2ead8;--sub:#8d98aa;--gold:#d9bd8d;--accent:#f0c674;--red:#e0526a;--blue:#6ea8ff;--green:#57c6a0;--orange:#ff9a55;--purple:#b69cff}
-*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.55 -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;overflow:hidden}
-header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid var(--line);gap:16px;z-index:3;position:relative;background:rgba(7,10,17,.92)}
-header h1{margin:0;font-size:16px;letter-spacing:3px;font-weight:600}header h1 span{font-size:12px;letter-spacing:1px;color:var(--sub);font-weight:400;margin-left:14px}
-header p{margin:2px 0 0;color:var(--sub);font-size:11px;letter-spacing:.4px}
-.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
-button{font:inherit;color:var(--ink);background:transparent;border:1px solid #2a3445;padding:6px 11px;cursor:pointer;border-radius:2px}
-button:hover{border-color:var(--gold);color:var(--gold)}button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-main{display:block;height:calc(100vh - 64px);position:relative}
-.stage{position:absolute;inset:0;min-width:0;overflow:hidden;background:radial-gradient(circle at 54% 44%,#0c1424 0%,#080c14 44%,#05070c 100%)}
-#sky{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#sky.dragging{cursor:grabbing}
-.origin-tag{position:absolute;z-index:3;transform:translate(14px,-50%);background:rgba(12,18,29,.9);border:1px solid #6f5a3a;color:#f2ead8;padding:6px 9px;text-align:left;border-radius:2px;cursor:pointer;box-shadow:0 8px 24px #0006;line-height:1.35;max-width:210px}
-.origin-tag:hover{border-color:var(--accent);color:var(--accent)}.origin-tag b{display:block;font-size:9px;letter-spacing:1.5px;color:var(--gold);font-weight:500}.origin-tag span{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.origin-tag small{display:block;font-size:9px;color:#8d98aa;white-space:nowrap}
-.hint{position:absolute;left:22px;bottom:18px;color:#6d7788;font-size:11px;letter-spacing:.4px;pointer-events:none}
-.axis-key{position:absolute;left:22px;top:18px;color:#6d7788;font-size:11px;line-height:1.8;pointer-events:none}
-.axis-key b{color:var(--gold);font-weight:500}
-aside{position:absolute;right:0;top:0;bottom:0;width:340px;z-index:6;background:rgba(9,13,21,.97);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;transform:translateX(102%);transition:transform .22s ease;box-shadow:-18px 0 50px #0005}aside.open{transform:translateX(0)}
-.catalog-head{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
-.catalog-close{position:absolute;right:12px;top:10px;border:0;padding:0;font-size:20px;line-height:1;color:#8d98aa}.catalog-close:hover{color:var(--gold)}
-.catalog-head{position:relative}
-.catalog-head h2{margin:0 0 8px;font-size:12px;letter-spacing:1.5px;font-weight:600;color:var(--gold)}
-.search{width:100%;background:#080d15;border:1px solid #263143;color:var(--ink);padding:8px 10px;border-radius:2px;outline:none}
-.search:focus{border-color:var(--accent)}
-.catalog-meta{display:flex;justify-content:space-between;color:var(--sub);font-size:10px;margin-top:7px}
-.catalog-list{overflow:auto;min-height:0;padding:0 10px 18px}
-.group{padding:13px 6px 4px;color:var(--gold);font-size:10px;letter-spacing:1.2px;position:sticky;top:0;background:rgba(9,13,21,.96);z-index:1}
-.row{display:grid;grid-template-columns:8px 1fr auto;gap:8px;align-items:center;padding:5px 6px;cursor:pointer;border-left:1px solid transparent}
-.row:hover,.row.hot{background:#111a28;border-left-color:var(--accent)}
-.row .dot{width:5px;height:5px;border-radius:50%;background:var(--c);box-shadow:0 0 7px var(--c)}
-.row .t{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9d3c7}
-.row .y{font-size:9.5px;color:#7c8798;white-space:nowrap}
-.card{position:absolute;width:240px;padding:12px 13px;background:#0c121d;border:1px solid #6f5a3a;box-shadow:0 14px 40px #0008;pointer-events:none;display:none;z-index:4}
-.card.on{display:block}.card h3{margin:0 0 5px;font-size:14px;line-height:1.35;font-weight:600;color:#f4ead8}.card .meta{font-size:10px;color:#8d98aa;margin:0 0 7px}.card p{margin:0;font-size:11px;color:#b5ac9c;max-height:64px;overflow:hidden}.card .src{font-size:10px;color:var(--gold);display:block;margin-top:8px}
-dialog{width:min(430px,calc(100vw - 32px));background:#0d131e;color:var(--ink);border:1px solid #6f5a3a;padding:20px;border-radius:2px;box-shadow:0 30px 90px #000c}dialog::backdrop{background:#02040a9e}dialog h2{margin:0 0 4px;font-size:17px;font-weight:600}dialog p{margin:0 0 16px;color:#8d98aa;font-size:11px}.field{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center;margin:9px 0}.field label{font-size:11px;color:#b8b1a3}.field input,.field select{width:100%;background:#080d15;border:1px solid #2a3445;color:var(--ink);padding:8px 9px;border-radius:2px;font:inherit;font-size:12px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.dialog-actions button[type=submit]{border-color:var(--gold);color:var(--gold)}
-.detail{position:absolute;right:16px;bottom:16px;width:330px;max-height:34vh;overflow:auto;background:#0b111b;border:1px solid #3a4658;padding:15px 16px;display:none;z-index:5}.detail.on{display:block}.detail h3{margin:0 0 8px;font-size:16px}.detail p{font-size:11.5px;color:#b8b1a3}.detail a{color:var(--gold);font-size:11px}.detail button{float:right;border:0;padding:0;font-size:20px;line-height:1}
-.legend{position:absolute;left:22px;bottom:40px;display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#8d98aa;pointer-events:none}.legend i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:4px;vertical-align:1px}
-@media(max-width:900px){aside{left:0;right:0;top:auto;bottom:0;width:auto;height:38vh;transform:translateY(102%);border-left:0;border-top:1px solid var(--line)}aside.open{transform:none}.detail{right:10px;bottom:calc(38vh + 10px);width:calc(100% - 20px)}.legend{bottom:auto;top:18px;left:auto;right:18px}.axis-key{display:none}.hint{bottom:12px}}
-</style>
+<link rel="stylesheet" href="./style.css">
 </head>
 <body>
 <header>
-  <div><h1>EVENEEDLE<span>V4 · 暗场星图原型</span></h1><p>一根轴，一片星场；没有圆盘，没有圆环。</p></div>
+  <div><h1>EVENEEDLE<span>V4 · 暗场星图</span></h1><p>距离为半径 · 方位为角度 · 时间沿斜轴展开</p></div>
   <div class="header-actions">
-    <button id="color-mode">按地区着色</button>
-    <button id="catalog-toggle" aria-expanded="false">目录</button>
+    <button id="color-mode" aria-pressed="false" aria-label="当前按类别着色；切换为地区">类别着色</button>
+    <button id="catalog-toggle" aria-expanded="false" aria-controls="catalog">目录</button>
     <button id="origin-edit">修改原点</button>
     <button id="reset">复位视角</button>
+    <button id="about-open" aria-haspopup="dialog">说明</button>
   </div>
 </header>
 <main>
   <section class="stage">
-    <canvas id="sky" aria-label="事件星空；拖动旋转，悬停读取事件"></canvas>
+    <canvas id="sky" tabindex="0" aria-label="事件星空；拖动或方向键旋转，滚轮或加减键缩放，悬停读取事件；完整键盘事件索引在目录中"></canvas>
     <button id="origin-tag" class="origin-tag" type="button" aria-label="修改观察原点"><b>原点 / ORIGIN</b><span id="origin-name">Ann Arbor</span><small id="origin-coord">42.28°, -83.74°</small></button>
     <div class="axis-key"><b>t</b> ↓ 远古 · ↑ 2026<br><b>粗细</b> 远古短粗 · 现代长细<br><b>0</b> 公元 0 年刻度</div>
     <div class="legend" id="legend"></div>
-    <div class="hint">拖动旋转 · 滚轮缩放 · 悬停星点 · 目录浏览全部事件</div>
-    <div class="card" id="card"></div>
-    <div class="detail" id="detail"><button id="detail-close" aria-label="关闭">×</button><p class="meta" id="detail-meta"></p><h3 id="detail-title"></h3><p id="detail-note"></p><a id="detail-source" target="_blank" rel="noopener noreferrer"></a></div>
+    <div class="hint">拖动旋转 · 滚轮 / 加减键缩放 · 悬停星点 · 目录浏览全部事件</div>
+    <div class="card" id="card" role="tooltip"></div>
+    <div class="detail" id="detail"><button id="detail-close" aria-label="关闭">×</button><p class="meta" id="detail-meta"></p><h3 id="detail-title"></h3><p id="detail-note"></p><p class="meta" id="detail-precision"></p><a id="detail-source" target="_blank" rel="noopener noreferrer"></a><a id="detail-dbp" hidden target="_blank" rel="noopener noreferrer">DBpedia 资源</a></div>
   </section>
-  <aside id="catalog"><div class="catalog-head"><button id="catalog-close" class="catalog-close" aria-label="收起目录">×</button><h2>事件目录</h2><input class="search" id="search" placeholder="搜索标题或年份…" autocomplete="off"><div class="catalog-meta"><span id="count">…</span><span>悬停预览 · 点击打开</span></div></div><div class="catalog-list" id="list"></div></aside>
+  <aside id="catalog" aria-label="事件目录" inert><div class="catalog-head"><button id="catalog-close" class="catalog-close" aria-label="收起目录">×</button><h2>事件目录</h2><input class="search" id="search" aria-label="搜索事件标题或年份" placeholder="搜索标题或年份…" autocomplete="off"><div class="catalog-meta"><span id="count">…</span><span>只检索目录，图中事件始终保留</span></div></div><div class="catalog-list" id="list"></div></aside>
+<dialog id="about-dialog" aria-labelledby="about-title"><form method="dialog"><button class="about-close" aria-label="关闭说明">×</button><h2 id="about-title">一张图，全部事件。</h2><p>520 个事件同时在场。悬停高亮共享叙事线的事件；目录搜索只影响索引，不筛掉图上的点。关系是编辑线索，不是因果证明。</p><p>半径是相对当前最大值归一化的地表距离，角度是初始地理方位；远古时间压缩、近现代拉伸。没有地球参考坐标的事件只在时间轴登记，不表示距离为零。</p><nav class="about-links" aria-label="版本、数据与相关项目"><a href="https://github.com/PseudoPau/Eveneedle/blob/main/docs/DATA.md" target="_blank" rel="noopener">数据说明与许可</a><a href="../events.json" download>下载 520 个事件 JSON</a><a href="https://www.dbpedia.org/imprint/" target="_blank" rel="noopener">DBpedia 数据归属与许可</a><a href="https://github.com/PseudoPau/Eveneedle#readme" target="_blank" rel="noopener">README 与源码</a><a href="../">V3 白底刻度版</a><a href="https://pseudopau.github.io/Atlas/" target="_blank" rel="noopener">Atlas 作品索引</a><a href="https://pseudopau.github.io/Spark/editorial-preview/#chapter-04" target="_blank" rel="noopener">Spark《投影与位置》</a></nav></form></dialog>
 <dialog id="origin-dialog">
   <form id="origin-form">
     <h2>修改观察原点</h2>
-    <p>星点的距离、方位和可见时间都会围绕这个坐标重算。</p>
-    <div class="field"><label for="origin-preset">城市</label><select id="origin-preset"><option value="">自定义</option><option value="42.2808,-83.7430,Ann Arbor">Ann Arbor</option><option value="39.9042,116.4074,Beijing">北京</option><option value="51.5074,-0.1278,London">伦敦</option><option value="40.7128,-74.0060,New York">纽约</option><option value="-23.5505,-46.6333,São Paulo">圣保罗</option><option value="-33.9249,18.4241,Cape Town">开普敦</option><option value="28.6139,77.2090,Delhi">德里</option><option value="35.6762,139.6503,Tokyo">东京</option></select></div>
+    <p>地表距离与初始方位围绕新坐标重算；事件年代与全部 520 个事件保持不变。</p>
+    <div class="field"><label for="origin-preset">城市</label><select id="origin-preset"><option value="">自定义</option><option value="42.28,-83.74,Ann Arbor">Ann Arbor</option><option value="39.9042,116.4074,Beijing">北京</option><option value="51.5074,-0.1278,London">伦敦</option><option value="40.7128,-74.0060,New York">纽约</option><option value="-23.5505,-46.6333,São Paulo">圣保罗</option><option value="-33.9249,18.4241,Cape Town">开普敦</option><option value="28.6139,77.2090,Delhi">德里</option><option value="35.6762,139.6503,Tokyo">东京</option></select></div>
     <div class="field"><label for="origin-input-name">名称</label><input id="origin-input-name" value="Ann Arbor" autocomplete="off"></div>
-    <div class="field"><label for="origin-lat">纬度</label><input id="origin-lat" type="number" step="0.0001" min="-90" max="90" value="42.2808"></div>
-    <div class="field"><label for="origin-lon">经度</label><input id="origin-lon" type="number" step="0.0001" min="-180" max="180" value="-83.7430"></div>
+    <div class="field"><label for="origin-lat">纬度</label><input id="origin-lat" type="number" step="0.0001" min="-90" max="90" value="42.28"></div>
+    <div class="field"><label for="origin-lon">经度</label><input id="origin-lon" type="number" step="0.0001" min="-180" max="180" value="-83.74"></div>
     <div class="dialog-actions"><button type="button" id="origin-cancel">取消</button><button type="submit">应用原点</button></div>
   </form>
 </dialog>
 </main>
-<script type="module">
-import {coordinates,eventDistanceScale,DEFAULT_ORIGIN,eventYear,orbitPoint,project,axisPoint,radialPoint,timeline,ANCIENT_LEN,MODERN_LEN,TOP_YEAR,yearOf} from '../src/model.js';
-const palette={cosmos:'#b69cff',earth:'#57c6a0',culture:'#6ea8ff',history:'#e0526a',science:'#ff9a55',personal:'#f0c674'};
-const catName={cosmos:'宇宙',earth:'地球与生命',culture:'聚落与文化',history:'社会与历史',science:'科学技术',personal:'我的事件'};
-const regionPalette={europe:'#6ea8ff',asia:'#e0526a',americas:'#57c6a0',africa:'#ff9a55','middle-east':'#b69cff',oceania:'#f0c674',other:'#d7c29b'};
-const regionName={europe:'欧洲',asia:'亚洲',americas:'美洲',africa:'非洲','middle-east':'中东',oceania:'大洋洲',other:'其他'};
-const regionOf=e=>{const p=e.point;if(!p)return 'other';const {lat,lon}=p;if(25<=lon&&lon<=65&&12<=lat&&lat<=42)return 'middle-east';if(-25<=lon&&lon<=45&&35<=lat&&lat<=72)return 'europe';if(-20<=lon&&lon<=55&&-35<=lat&&lat<=37)return 'africa';if(45<=lon&&lon<=180&&-10<=lat&&lat<=80)return 'asia';if(-170<=lon&&lon<=-30&&-60<=lat&&lat<=75)return 'americas';if(110<=lon&&lon<=180&&-50<=lat&&lat<=0)return 'oceania';return 'other';};
-let colorMode='category';
-let catalogOpen=false;
-const allEvents=(await (await fetch('../events.json')).json()).events;
-let origin={...DEFAULT_ORIGIN};
-let maxDistance=eventDistanceScale(allEvents,origin);
-const view={yaw:1.05,pitch:-.1,zoom:1,panX:0,panY:0};
-const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
-let w=0,h=0,dpr=1,hovered=null,selected=null,drag=null,moved=false,positions=[];
-const relatedIds=id=>{
-  const e=allEvents.find(x=>x.id===id); if(!e) return new Set();
-  return new Set(allEvents.filter(o=>o.id!==id&&o.threads?.some(t=>e.threads?.includes(t))).map(o=>o.id));
-};
-function resize(){
-  const r=canvas.getBoundingClientRect(); dpr=Math.min(2,window.devicePixelRatio||1); w=r.width; h=r.height;
-  canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); layout(); draw();
-}
-function layout(){
-  positions=allEvents.map(e=>{
-    const c=coordinates(e,origin,maxDistance), p=project(orbitPoint(c.position,view.yaw,view.pitch),view,w,h);
-    return {e,c,x:p[0],y:p[1],depth:p[2]};
-  }).filter(d=>Number.isFinite(d.x)&&Number.isFinite(d.y));
-  positions.sort((a,b)=>a.depth-b.depth);
-}
-function axisScreen(){
-  const N=64, pts=[], z=ANCIENT_LEN/(ANCIENT_LEN+MODERN_LEN);
-  for(let i=0;i<=N;i++){
-    const s=-ANCIENT_LEN+(ANCIENT_LEN+MODERN_LEN)*i/N;
-    const p=project(orbitPoint(axisPoint(s),view.yaw,view.pitch),view,w,h);
-    const v=i/N; let width;
-    if(v<=z) width=5.4-0.3*(v/z);
-    else { const m=(v-z)/(1-z); width=1.1+2.9*Math.exp(-m*35); }
-    pts.push({x:p[0],y:p[1],width});
-  }
-  return pts;
-}
-function drawAxis(){
-  const pts=axisScreen(), left=[],right=[];
-  for(let i=0;i<pts.length;i++){
-    const a=pts[Math.max(0,i-1)],b=pts[Math.min(pts.length-1,i+1)];
-    const dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len;
-    left.push([pts[i].x+nx*pts[i].width/2,pts[i].y+ny*pts[i].width/2]);
-    right.push([pts[i].x-nx*pts[i].width/2,pts[i].y-ny*pts[i].width/2]);
-  }
-  const grad=ctx.createLinearGradient(pts[0].x,pts[0].y,pts[pts.length-1].x,pts[pts.length-1].y);
-  grad.addColorStop(0,'#8b6b43');grad.addColorStop(.55,'#c9a66d');grad.addColorStop(1,'#f2dfb8');
-  ctx.save();ctx.shadowColor='#e8c17a';ctx.shadowBlur=5;ctx.fillStyle=grad;ctx.beginPath();
-  ctx.moveTo(...left[0]);for(const p of left.slice(1))ctx.lineTo(...p);for(const p of right.slice().reverse())ctx.lineTo(...p);ctx.closePath();ctx.fill();ctx.restore();
-  const top=pts[pts.length-1],prev=pts[pts.length-2],ang=Math.atan2(top.y-prev.y,top.x-prev.x);
-  ctx.fillStyle='#f2dfb8';ctx.beginPath();ctx.moveTo(top.x,top.y);ctx.lineTo(top.x-Math.cos(ang-.55)*7,top.y-Math.sin(ang-.55)*9);ctx.lineTo(top.x-Math.cos(ang+.55)*7,top.y-Math.sin(ang+.55)*9);ctx.closePath();ctx.fill();
-  const z=project(orbitPoint(axisPoint(0),view.yaw,view.pitch),view,w,h);
-  ctx.strokeStyle='#f2dfb8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(z[0]-4,z[1]);ctx.lineTo(z[0]+4,z[1]);ctx.stroke();
-  ctx.fillStyle='#f2dfb8';ctx.font='600 11px -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif';ctx.fillText('0',z[0]+8,z[1]-7);
-  // Origin marker: a cross, and a DOM label placed at its projection.
-  ctx.save();ctx.strokeStyle='#f0c674';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(z[0]-5,z[1]);ctx.lineTo(z[0]+5,z[1]);ctx.moveTo(z[0],z[1]-5);ctx.lineTo(z[0],z[1]+5);ctx.stroke();ctx.restore();
-  const tag=document.getElementById('origin-tag'); if(tag){tag.style.left=Math.min(w-220,Math.max(4,z[0]+10))+'px';tag.style.top=Math.min(h-46,Math.max(8,z[1]-34))+'px';}
-  const ticks=[[-13.8e9,'138 亿年前'],[-1e6,'100 万年前'],[-1000,'公元前 1000 年'],[0,''],[1000,'1000'],[1800,'1800'],[1900,'1900'],[1950,'1950'],[2000,'2000'],[TOP_YEAR,'2026']];
-  ctx.font='10px -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif';
-  for(const [year,label] of ticks){
-    if(!label)continue;const s=timeline(year).s,p=project(orbitPoint(axisPoint(s),view.yaw,view.pitch),view,w,h);
-    ctx.fillStyle='#d7c29b';ctx.fillText(label,p[0]+10,p[1]+4);
-  }
-}
-function drawCompass(){
-  const o=project(orbitPoint(axisPoint(0),view.yaw,view.pitch),view,w,h);
-  const size=Math.max(28,Math.min(46,w/35));
-  ctx.save();ctx.strokeStyle='rgba(215,194,155,.18)';ctx.lineWidth=1;
-  for(const [a,label] of [[0,'N 北'],[90,'E 东'],[180,'S 南'],[270,'W 西']]){
-    const p=project(orbitPoint(radialPoint(a*Math.PI/180,120,0),view.yaw,view.pitch),view,w,h);
-    let dx=p[0]-o[0],dy=p[1]-o[1];const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
-    const cand=[];
-    if(dx>0)cand.push((w-72-o[0])/dx); else if(dx<0)cand.push((72-o[0])/dx);
-    if(dy>0)cand.push((h-72-o[1])/dy); else if(dy<0)cand.push((72-o[1])/dy);
-    const t=Math.max(0,Math.min(...cand.filter(v=>v>0),Math.hypot(w,h)));
-    const ex=o[0]+dx*t,ey=o[1]+dy*t;
-    ctx.beginPath();ctx.moveTo(o[0],o[1]);ctx.lineTo(ex,ey);ctx.stroke();
-    ctx.globalAlpha=1;ctx.fillStyle='rgba(242,234,216,.14)';ctx.font=`900 ${size}px -apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
-    const lx=Math.max(80,Math.min(w-80,ex-dx*58)),ly=Math.max(60,Math.min(h-50,ey-dy*58));
-    ctx.fillText(label,lx,ly);
-  }
-  ctx.restore();
-}
-function draw(){
-  ctx.clearRect(0,0,w,h);
-  drawCompass();
-  drawAxis();
-  const rel=hovered?relatedIds(hovered):new Set();
-  if(hovered){
-    const a=positions.find(d=>d.e.id===hovered);
-    if(a){ctx.save();ctx.strokeStyle='rgba(240,198,116,.32)';ctx.lineWidth=.7;ctx.setLineDash([2,5]);ctx.beginPath();
-      [...rel].slice(0,24).forEach(id=>{const b=positions.find(d=>d.e.id===id);if(b){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}});ctx.stroke();ctx.restore();}
-  }
-  for(const d of positions){
-    const id=d.e.id, hot=id===hovered, on=rel.has(id), active=id===selected;
-    const dim=hovered&&!hot&&!on&&!active;
-    const c=colorMode==='region'?(regionPalette[regionOf(d.e)]||'#d7c29b'):(palette[d.e.category]||'#d7c29b');
-    const radius=hot?4.2:on?3:active?4:(d.e.anchor?2.2:1.15);
-    ctx.globalAlpha=dim?.12:(d.e.anchor?1:.72);
-    ctx.beginPath();ctx.arc(d.x,d.y,radius,0,Math.PI*2);ctx.fillStyle=hot?'#fff':c;ctx.shadowColor=c;ctx.shadowBlur=hot?18:on?10:d.e.anchor?5:2;ctx.fill();ctx.shadowBlur=0;
-    if(hot){ctx.globalAlpha=1;ctx.strokeStyle=c;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(d.x,d.y,8,0,Math.PI*2);ctx.stroke();}
-    if(active){ctx.globalAlpha=1;ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(d.x,d.y,10,0,Math.PI*2);ctx.stroke();}
-  }
-  ctx.globalAlpha=1;
-}
-function nearest(x,y){
-  let best=null,bd=14;
-  for(const d of positions){const dist=Math.hypot(d.x-x,d.y-y);if(dist<bd){bd=dist;best=d;}}
-  return best;
-}
-function card(e,c,x,y){
-  const el=document.getElementById('card');
-  if(!e){el.classList.remove('on');return;}
-  const year=eventYear(e), dist=c.located?Math.round(c.distance).toLocaleString('zh-CN')+' km':'仅时间';
-  const bearing=c.located&&c.bearing!=null?c.bearing.toFixed(1)+'°':'—';
-  const coords=e.point?`${e.point.lat.toFixed(2)}°, ${e.point.lon.toFixed(2)}°`:'仅时间定位';
-  el.innerHTML=`<h3>${escapeHTML(e.title)}</h3><p class="meta">${escapeHTML(year)} · ${catName[e.category]||e.category} · ${dist} · ${bearing}</p><p class="meta">${escapeHTML(e.place||'地点未注明')} · ${coords}</p><p>${escapeHTML(e.note||'')}</p>`;
-  el.classList.add('on');
-  const safeRight=w-(catalogOpen?340:0), cw=el.offsetWidth||240, ch=el.offsetHeight||120;
-  let left=x+16, top=y-ch-14;
-  if(left+cw>safeRight-8) left=x-cw-16;
-  if(top<8) top=y+18;
-  el.style.left=Math.max(8,Math.min(left,safeRight-cw-8))+'px';
-  el.style.top=Math.max(8,Math.min(top,h-ch-8))+'px';
-}
-function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function setHover(id){hovered=id||null;draw();highlightCatalog();}
-function highlightCatalog(){document.querySelectorAll('.row').forEach(r=>r.classList.toggle('hot',r.dataset.id===hovered));}
-function showDetail(e,c){
-  if(!e)return;selected=e.id;
-  const d=document.getElementById('detail');
-  const where=e.point?`${e.place||'地点未注明'} · ${e.point.lat.toFixed(2)}°, ${e.point.lon.toFixed(2)}°`:'仅时间定位';
-  document.getElementById('detail-meta').textContent=`${eventYear(e)} · ${catName[e.category]||e.category} · ${c.located?Math.round(c.distance).toLocaleString('zh-CN')+' km':'仅时间'} · ${where}`;
-  document.getElementById('detail-title').textContent=e.title;document.getElementById('detail-note').textContent=e.note;
-  const a=document.getElementById('detail-source');a.href=e.source;a.textContent=e.authority;a.target='_blank';d.classList.add('on');draw();
-}
-document.getElementById('detail-close').onclick=()=>{selected=null;document.getElementById('detail').classList.remove('on');draw();};
-canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,yaw:view.yaw,pitch:view.pitch};moved=false;canvas.classList.add('dragging');});
-canvas.addEventListener('pointermove',e=>{
-  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>3)moved=true;if(moved){view.yaw=drag.yaw+dx*.007;view.pitch=Math.max(-.55,Math.min(.55,drag.pitch+dy*.005));layout();draw();}return;}
-  const r=canvas.getBoundingClientRect(),hx=e.clientX-r.left,hy=e.clientY-r.top,n=nearest(hx,hy);
-  if(n){setHover(n.e.id);card(n.e,n.c,n.x,n.y);}else{setHover(null);card(null);}
-});
-canvas.addEventListener('pointerup',e=>{
-  if(drag&&!moved){const r=canvas.getBoundingClientRect(),n=nearest(e.clientX-r.left,e.clientY-r.top);if(n)showDetail(n.e,n.c);}
-  drag=null;canvas.classList.remove('dragging');
-});
-canvas.addEventListener('pointercancel',()=>{drag=null;canvas.classList.remove('dragging');});
-canvas.addEventListener('wheel',e=>{e.preventDefault();view.zoom=Math.max(.5,Math.min(4,view.zoom*Math.exp(-Math.max(-100,Math.min(100,e.deltaY))*.002)));layout();draw();},{passive:false});
-document.getElementById('reset').onclick=()=>{view.yaw=1.05;view.pitch=-.1;view.zoom=1;layout();draw();};
-// catalog
-const eras=[['深时','<-1e6'],['远古','<=500'],['中世纪','<=1500'],['近世','<=1800'],['19 世纪','<=1900'],['20 世纪','<=2000'],['21 世纪','<=2026']];
-const groups=[];
-for(const e of allEvents){const y=yearOf(e);let name='21 世纪';if(y<=-1e6)name='深时';else if(y<=500)name='远古';else if(y<=1500)name='中世纪';else if(y<=1800)name='近世';else if(y<=1900)name='19 世纪';else if(y<=2000)name='20 世纪';const g=groups.find(x=>x.name===name)||(groups.push({name,items:[]}),groups[groups.length-1]);g.items.push(e);}
-groups.sort((a,b)=>eras.findIndex(x=>x[0]===a.name)-eras.findIndex(x=>x[0]===b.name));
-function renderCatalog(filter=''){
-  const q=filter.trim().toLowerCase(),list=document.getElementById('list');list.innerHTML='';let n=0;
-  for(const g of groups){const items=g.items.filter(e=>!q||(e.title+' '+eventYear(e)).toLowerCase().includes(q));if(!items.length)continue;const h=document.createElement('div');h.className='group';h.textContent=`${g.name} · ${items.length}`;list.append(h);
-    for(const e of items){n++;const row=document.createElement('div');row.className='row';row.dataset.id=e.id;row.style.setProperty('--c',colorMode==='region'?(regionPalette[regionOf(e)]||'#d7c29b'):(palette[e.category]||'#d7c29b'));row.innerHTML=`<span class="dot"></span><span class="t">${escapeHTML(e.title)}</span><span class="y">${escapeHTML(eventYear(e))}</span>`;row.addEventListener('mouseenter',()=>{setHover(e.id);const p=positions.find(d=>d.e.id===e.id);if(p)card(e,coordinates(e,origin,maxDistance),p.x,p.y);});row.addEventListener('mouseleave',()=>{setHover(null);card(null);});row.addEventListener('click',()=>{const p=positions.find(d=>d.e.id===e.id);if(p){showDetail(e,coordinates(e,origin,maxDistance));if(innerWidth<=900)setCatalog(false);}});list.append(row);}}
-  document.getElementById('count').textContent=`${n} / ${allEvents.length} 个事件`;
-}
-document.getElementById('search').addEventListener('input',e=>renderCatalog(e.target.value));
-function setCatalog(open){
-  catalogOpen=open;const a=document.getElementById('catalog');a.classList.toggle('open',open);document.getElementById('catalog-toggle').setAttribute('aria-expanded',String(open));if(open){card(null);}
-}
-document.getElementById('catalog-toggle').onclick=()=>setCatalog(!catalogOpen);
-document.getElementById('catalog-close').onclick=()=>setCatalog(false);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){setCatalog(false);if(dlg.open)dlg.close();}});
-function renderLegend(){const el=document.getElementById('legend');el.innerHTML='';const src=colorMode==='region'?regionPalette:palette;const names=colorMode==='region'?regionName:catName;const counts={};for(const e of allEvents)counts[colorMode==='region'?regionOf(e):e.category]=(counts[colorMode==='region'?regionOf(e):e.category]||0)+1;for(const [k,v] of Object.entries(src)){const s=document.createElement('span');s.innerHTML=`<i style="background:${v}"></i>${names[k]||k} ${counts[k]||0}`;el.append(s);}}
-renderLegend();
-document.getElementById('color-mode').onclick=()=>{colorMode=colorMode==='category'?'region':'category';document.getElementById('color-mode').textContent=colorMode==='category'?'按地区着色':'按类别着色';renderLegend();renderCatalog(document.getElementById('search').value);draw();};
-const dlg=document.getElementById('origin-dialog');
-function openOrigin(){
-  document.getElementById('origin-input-name').value=origin.name;
-  document.getElementById('origin-lat').value=origin.lat;
-  document.getElementById('origin-lon').value=origin.lon;
-  document.getElementById('origin-name').textContent=origin.name;
-  document.getElementById('origin-coord').textContent=`${origin.lat.toFixed(2)}°, ${origin.lon.toFixed(2)}°`;
-  dlg.showModal();
-}
-document.getElementById('origin-tag').addEventListener('click',openOrigin);
-document.getElementById('origin-edit').addEventListener('click',openOrigin);
-document.getElementById('origin-cancel').addEventListener('click',()=>dlg.close());
-document.getElementById('origin-preset').addEventListener('change',e=>{
-  const v=e.target.value; if(!v)return; const [lat,lon,name]=v.split(',');
-  document.getElementById('origin-lat').value=lat;document.getElementById('origin-lon').value=lon;document.getElementById('origin-input-name').value=name;
-});
-document.getElementById('origin-form').addEventListener('submit',e=>{
-  e.preventDefault();
-  const name=document.getElementById('origin-input-name').value.trim()||'自定义原点';
-  const lat=Number(document.getElementById('origin-lat').value), lon=Number(document.getElementById('origin-lon').value);
-  if(!Number.isFinite(lat)||lat<-90||lat>90||!Number.isFinite(lon)||lon<-180||lon>180){alert('请输入有效纬度和经度');return;}
-  origin={...DEFAULT_ORIGIN,name,lat,lon};
-  maxDistance=eventDistanceScale(allEvents,origin);
-  document.getElementById('origin-name').textContent=name;
-  document.getElementById('origin-coord').textContent=`${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
-  dlg.close();layout();draw();
-});
-window.addEventListener('resize',resize);
-resize();renderCatalog();
-</script>
+<script type="module" src="./app.js"></script>
 </body>
 </html>
