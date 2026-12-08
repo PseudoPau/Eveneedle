@@ -1,7 +1,7 @@
 import { categories, relatedEvents } from './events.js';
 import {
   ANCIENT_LEN, MODERN_LEN, TOP_YEAR, WORLD_RADIUS, axisPoint, clamp, coordinates, distanceRadius,
-  escapeXML, eventYear, orbitPoint, project, radialPoint, timeline,
+  escapeXML, eventDistanceScale, eventYear, orbitPoint, project, radialPoint, timeline,
 } from './model.js';
 const n = x => +x.toFixed(2);
 
@@ -9,25 +9,7 @@ const TIME_TICKS = [
   [-13.8e9, '138 亿年前'], [-1e6, '100 万年前'], [-1000, '公元前 1000 年'], [0, '公元 0 年'],
   [1000, '1000 年'], [1800, '1800'], [1900, '1900'], [1950, '1950'], [2000, '2000'], [TOP_YEAR, '2026'],
 ];
-const SPINDLE_YEARS = [-13.8e9, -1e9, -1e8, -1e7, -1e6, -1e5, -1e4, -1000, -100, 0, 100, 500, 1000, 1500, 1800, 1900, 1950, 2000, TOP_YEAR];
-const RING_DISTANCES = [5000, 10000, 15000, 20000];
-function convexHull(points) {
-  const pts = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  if (pts.length < 3) return pts;
-  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lower = [];
-  for (const p of pts) {
-    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
-    lower.push(p);
-  }
-  const upper = [];
-  for (let i = pts.length - 1; i >= 0; i--) {
-    const p = pts[i];
-    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
-    upper.push(p);
-  }
-  return lower.slice(0, -1).concat(upper.slice(0, -1));
-}
+const TIME_SLICES = [-13.8e9, -1e9, -1e8, -1e7, -1e6, -1e5, -1e4, -1000, -100, 0, 100, 500, 1000, 1500, 1800, 1900, 1950, 2000, TOP_YEAR];
 
 export function drawScene(data, origin, view, { width = 1440, height = 1000, selected = null, hovered = null, lens = null } = {}) {
   const yaw = view.yaw || 0, pitch = view.pitch || 0;
@@ -43,7 +25,8 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
     return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="${weight}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
   };
 
-  const mapped = data.map(e => ({ e, ...coordinates(e, origin) }));
+  const maxDistance = eventDistanceScale(data, origin);
+  const mapped = data.map(e => ({ e, ...coordinates(e, origin, maxDistance) }));
   const byId = new Map(mapped.map(d => [d.e.id, d]));
   const screen = new Map(mapped.map(d => [d.e.id, P(d.position)]));
   const hoveredEvent = hovered ? byId.get(hovered)?.e : null;
@@ -53,26 +36,11 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
   const opacity = id => dim(id) ? .2 : 1;
 
   let svg = `<g stroke-linecap="round" stroke-linejoin="round">`;
-  // The ancient side is the inverted top: a cone from the year-zero plate down
-  // to the Big Bang point. A faint fill makes the volume legible in silhouette.
-  const apex = P(axisPoint(-ANCIENT_LEN));
-  const rim = Array.from({ length: 97 }, (_, i) => xy(radialPoint(i * Math.PI / 48, WORLD_RADIUS, 0))).join(' ');
-  svg += `<polygon points="${n(apex[0])},${n(apex[1])} ${rim}" fill="#eef4fa" fill-opacity=".42" stroke="#b9c8db" stroke-width=".9" stroke-opacity=".65"/>`;
-  // A faint convex silhouette gives the modern spindle a body without hiding
-  // the individual event pins.
-  const topRing = Array.from({ length: 33 }, (_, i) => {
-    const [x, y] = P(radialPoint(i * Math.PI / 16, WORLD_RADIUS * timeline(TOP_YEAR).env, MODERN_LEN));
-    return [x, y];
-  });
-  const baseRing = Array.from({ length: 33 }, (_, i) => {
-    const [x, y] = P(radialPoint(i * Math.PI / 16, WORLD_RADIUS, 0));
-    return [x, y];
-  });
-  const hull = convexHull([...topRing, ...baseRing]);
-  svg += `<polygon points="${hull.map(p => `${n(p[0])},${n(p[1])}`).join(' ')}" fill="#eef4fa" fill-opacity=".34" stroke="#b9c8db" stroke-width=".9" stroke-opacity=".65"/>`;
-  // A dial is a scale, not a plate. At rest the year-zero dial is a faint tick
-  // ring; when an event is hovered the old dial disappears and a local dial is
-  // drawn in that event's plane, with the same bearing/distance frame.
+  const ringDistances = [...new Set([.25, .5, .75, 1].map(f => Math.max(500, Math.round(maxDistance * f / 500) * 500)))].sort((a, b) => a - b);
+  const kmLabel = km => km >= 1000 ? `${+(km / 1000).toFixed(1)}k` : `${km}km`;
+
+  // Every time plane has the same radius. The object is an oblique cylinder of
+  // equal disks; the time axis is only compressed/stretched in spacing.
   const dialTicks = (s, R, color, major) => {
     let out = '';
     for (let deg = 0; deg < 360; deg += 10) {
@@ -88,49 +56,46 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
     return out + `</g>`;
   };
   const localDial = d => {
-    const R = WORLD_RADIUS * d.env, s = d.s;
+    const R = WORLD_RADIUS, s = d.s;
     const fill = Array.from({ length: 97 }, (_, i) => xy(radialPoint(i * Math.PI / 48, R, s))).join(' ');
     let out = `<polygon points="${fill}" fill="#c73264" fill-opacity=".035"/>`;
     out += ring(R, s, '#c73264', '', 1.25);
     out += dialTicks(s, R, '#d8a2b7', '#c73264');
-    for (const km of RING_DISTANCES) {
-      const rr = distanceRadius(km) * d.env;
-      out += ring(rr, s, km === 20000 ? '#8798ab' : '#d6e0ea', km === 20000 ? '' : '4 5', km === 20000 ? 1.1 : .7);
+    for (const km of ringDistances) {
+      const rr = distanceRadius(km, maxDistance);
+      out += ring(rr, s, km === maxDistance ? '#8798ab' : '#d6e0ea', km === maxDistance ? '' : '4 5', km === maxDistance ? 1.1 : .7);
     }
     for (let deg = 0; deg < 360; deg += 30) {
       const a = deg * Math.PI / 180;
       out += line(axisPoint(s), radialPoint(a, R, s), deg % 90 ? '#e3e9f0' : '#c9d4e1', '', deg % 90 ? .7 : .9);
     }
     if (d.located) out += line(axisPoint(s), d.position, '#c73264', '4 5', 1.05, .9);
-    if (R > 150) {
-      for (const [deg, label] of [[0, 'N / 北'], [90, 'E / 东'], [180, 'S / 南'], [270, 'W / 西']]) {
-        out += at(radialPoint(deg * Math.PI / 180, R + 14, s), label, 9.5, '#536278', 'middle', 500);
-      }
+    for (const [deg, label] of [[0, 'N / 北'], [90, 'E / 东'], [180, 'S / 南'], [270, 'W / 西']]) {
+      out += at(radialPoint(deg * Math.PI / 180, R + 14, s), label, 9.5, '#536278', 'middle', 500);
     }
-    if (R > 96) {
-      for (const km of RING_DISTANCES) {
-        const p = radialPoint(300 * Math.PI / 180, distanceRadius(km) * d.env, s);
-        const [x, y] = P(p);
-        out += `<circle cx="${n(x)}" cy="${n(y)}" r="1.8" fill="#7c8a9a"/>` + text(x, y - 5, `${km / 1000}k`, 9, '#697789', 'middle');
-      }
+    for (const km of ringDistances) {
+      const p = radialPoint(300 * Math.PI / 180, distanceRadius(km, maxDistance), s);
+      const [x, y] = P(p);
+      out += `<circle cx="${n(x)}" cy="${n(y)}" r="1.8" fill="#7c8a9a"/>` + text(x, y - 5, kmLabel(km), 9, '#697789', 'middle');
     }
     return `<g class="local-dial" data-event="${escapeXML(d.e.id)}">${out}</g>`;
   };
 
-  // The spindle itself: a wire cage through sampled time slices.
+  // A wire cage of equal disks. The time axis only changes the spacing between
+  // rings; it never changes their radius.
   svg += `<g class="structure" opacity="${hovered ? .34 : 1}">`;
   for (let a = 0; a < 360; a += 30) {
     const angle = a * Math.PI / 180;
-    const pts = SPINDLE_YEARS.map(year => {
+    const pts = TIME_SLICES.map(year => {
       const t = timeline(year);
-      return xy(radialPoint(angle, WORLD_RADIUS * t.env, t.s));
+      return xy(radialPoint(angle, WORLD_RADIUS, t.s));
     }).join(' ');
     svg += `<polyline points="${pts}" fill="none" stroke="#b9c8db" stroke-width=".85" opacity=".82"/>`;
   }
-  for (const year of SPINDLE_YEARS) {
+  for (const year of TIME_SLICES) {
     const t = timeline(year);
-    if (year === 0 || t.env < .015) continue;
-    svg += ring(WORLD_RADIUS * t.env, t.s, year === TOP_YEAR ? '#b07b91' : '#c0cedf', year === TOP_YEAR ? '' : '3 5', year === TOP_YEAR ? 1.2 : .7);
+    if (year === 0) continue;
+    svg += ring(WORLD_RADIUS, t.s, year === TOP_YEAR ? '#b07b91' : '#c0cedf', year === TOP_YEAR ? '' : '3 5', year === TOP_YEAR ? 1.2 : .7);
   }
   if (!hovered) svg += baseDial();
   svg += `</g>`;
@@ -255,11 +220,11 @@ export function drawScene(data, origin, view, { width = 1440, height = 1000, sel
     lensSvg += `<g class="lens-copy" clip-path="url(#lens-clip)" pointer-events="none" aria-hidden="true"><g id="lens-transform" transform="translate(${n(cx)} ${n(cy)}) scale(${k}) translate(${n(-cx)} ${n(-cy)})">${lensScene}</g></g>`;
     lensSvg += `<circle id="lens-rim" cx="${n(cx)}" cy="${n(cy)}" r="${n(radius)}" fill="none" stroke="#c73264" stroke-width="1.3" pointer-events="none"/>`;
   }
-  return { svg: scene + lensSvg + card, mapped, hits };
+  return { svg: scene + lensSvg + card, mapped, hits, maxDistance };
 }
 
 export function exportDrawing(data, origin, view, selected = null) {
   const width = 1800, height = 1350;
-  const { svg } = drawScene(data, origin, view, { width, height, selected });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1440" viewBox="0 0 1800 1440"><title>Eveneedle · 以此刻为原点</title><desc>一张三维斜轴时间装置。公元 0 年处是距离/方位的时间盘；远古沿轴压缩成倒锥，近现代沿轴拉伸成梭形。半径是局部时间切片上的地表距离，角度是初始方位，轴向位置是日历时间。</desc><style>text{font-family:Arial,'PingFang SC','Microsoft YaHei',sans-serif}.event-label{cursor:default}</style><rect width="1800" height="1440" fill="white"/><text x="30" y="34" font-size="15" fill="#1a2c43" letter-spacing="2">EVENEEDLE / 以此刻为原点</text><text x="1770" y="34" text-anchor="end" font-size="12" fill="#627084">${escapeXML(origin.name)} · ${origin.lat}°, ${origin.lon}° · ${escapeXML(origin.date)}</text><g transform="translate(0 35)">${svg}</g><path d="M28 1386H1772" stroke="#c6ced7"/><text x="30" y="1410" font-size="12" fill="#536278">r 距离（局部半径按时间压缩） · θ 初始方位 · t 时间（远古压缩 / 近现代拉伸） · ${data.length} 个事件 · 公元 0 年时间盘</text><text x="30" y="1431" font-size="11" fill="#768294">原创重绘 / 2026-12-08 · 来源及年代精度见逐项元数据 · https://github.com/PseudoPau/Eveneedle</text><metadata>${escapeXML(JSON.stringify({ schema: 'eveneedle-v1', mapping: { radius: 'great-circle distance × local time envelope', angle: 'initial bearing clockwise from north', axis: 'non-linear calendar time; ancient compressed, modern stretched', disk: 'year 0' }, origin, events: data }))}</metadata></svg>`;
+  const { svg, maxDistance } = drawScene(data, origin, view, { width, height, selected });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1440" viewBox="0 0 1800 1440"><title>Eveneedle · 以此刻为原点</title><desc>一张三维斜轴时间装置。每个时间切片的圆盘半径相同；时间轴在远古压缩、在近现代拉伸。半径是当前数据最大地表距离内的相对长度，角度是初始方位，轴向位置是日历时间。</desc><style>text{font-family:Arial,'PingFang SC','Microsoft YaHei',sans-serif}.event-label{cursor:default}</style><rect width="1800" height="1440" fill="white"/><text x="30" y="34" font-size="15" fill="#1a2c43" letter-spacing="2">EVENEEDLE / 以此刻为原点</text><text x="1770" y="34" text-anchor="end" font-size="12" fill="#627084">${escapeXML(origin.name)} · ${origin.lat}°, ${origin.lon}° · ${escapeXML(origin.date)}</text><g transform="translate(0 35)">${svg}</g><path d="M28 1386H1772" stroke="#c6ced7"/><text x="30" y="1410" font-size="12" fill="#536278">r 距离（0–${maxDistance.toLocaleString('zh-CN')} km） · θ 初始方位 · t 时间（远古压缩 / 近现代拉伸） · ${data.length} 个事件 · 等大时间盘</text><text x="30" y="1431" font-size="11" fill="#768294">原创重绘 / 2026-12-08 · 来源及年代精度见逐项元数据 · https://github.com/PseudoPau/Eveneedle</text><metadata>${escapeXML(JSON.stringify({ schema: 'eveneedle-v1', mapping: { radius: 'great-circle distance normalized to current maximum', angle: 'initial bearing clockwise from north', axis: 'non-linear calendar time; ancient compressed, modern stretched', disk: 'equal radius at every time' }, origin, events: data }))}</metadata></svg>`;
 }

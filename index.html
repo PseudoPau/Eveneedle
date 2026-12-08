@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='white' stroke='%23c73264' stroke-width='2'/%3E%3Cpath d='M16 3v26M3 16h26' stroke='%23c73264' stroke-width='1'/%3E%3C/svg%3E"><meta name="description" content="Eveneedle：一座斜着的时间装置。公元 0 年处只留基准刻度，悬停事件时在事件平面展开本地刻度盘；远古压缩成倒锥，近现代拉伸成梭形，悬停最近点会高亮相关事件。"><title>Eveneedle · 以此刻为原点</title><style>:root{color-scheme:light;--ink:#24364e;--sub:#6e7c8d;--line:#dae0e7;--accent:#c73264}*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:14px/1.6 Arial,'PingFang SC','Microsoft YaHei',sans-serif}button,input{font:inherit;color:inherit}button{background:#fff;border:1px solid var(--line);padding:7px 12px;cursor:pointer}button:hover{border-color:var(--accent);color:var(--accent)}button:focus-visible,a:focus-visible,svg:focus-visible{outline:2px solid var(--accent);outline-offset:3px}a{color:inherit;text-underline-offset:4px}header{display:flex;justify-content:space-between;align-items:center;padding:22px 30px 16px;gap:20px;border-bottom:1px solid var(--line)}h1{font-size:20px;letter-spacing:2px;margin:0;font-weight:500;line-height:1.5}h1 span{font-size:17px;letter-spacing:0;margin-left:22px}header p{margin:3px 0 0;font-size:12px;color:var(--sub);letter-spacing:1px}.origin{display:flex;flex-direction:column;text-align:right;align-items:flex-end;font-size:12px}.origin button{border:0;padding:0;letter-spacing:.4px}.origin span{color:var(--sub)}main{position:relative}.drawing-scroll{width:100%;overflow:auto;overscroll-behavior:contain}#drawing{display:block;min-width:1100px;width:100%;height:max(920px,calc(100vh - 195px));touch-action:none;user-select:none;cursor:grab}#drawing.dragging{cursor:grabbing}#drawing .event-label,#drawing .geo-pin,#drawing .time-pin{cursor:pointer;transition:opacity .18s}.hover-card{pointer-events:none}#drawing .event-label:focus{outline:none}#drawing .event-label:focus rect{stroke:var(--accent);stroke-width:1}#drawing .event-label:hover text:first-of-type{fill:var(--accent)}.drawing-tools{display:flex;justify-content:flex-end;align-items:center;gap:9px;padding:12px 30px;border-top:1px solid var(--line);font-size:12px}.drawing-tools>span:first-child{margin-right:auto}.drawing-tools>span:nth-child(2){color:var(--sub);margin-right:15px}.drawing-tools button{font-size:12px;padding:5px 12px}footer{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 30px;border-top:1px solid var(--line);font-size:11px;color:var(--sub)}footer>div{display:flex;gap:18px;flex-wrap:wrap}.legend-item:before{content:'●';color:var(--color);margin-right:5px}aside{position:absolute;right:26px;top:25px;z-index:3;width:330px;padding:23px;background:#fff;border:1px solid #bac5d2;box-shadow:0 8px 35px #23364b12}aside h2,dialog h2{font-size:23px;line-height:1.35;font-weight:500;margin:8px 0 15px}aside p{font-size:13px}aside .meta,.meta{font-size:11px;color:var(--sub)}.close{float:right;border:0;font-size:23px;padding:0 0 0 12px;line-height:1}dl{border-top:1px solid var(--line);font-size:12px}dl>div{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding:7px 0}dd{margin:0;text-align:right}aside a{font-size:12px}form{display:grid;gap:15px}form label{font-size:12px}form input{display:block;width:100%;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:#fff;border-radius:0}dialog{max-width:760px;width:90%;max-height:85vh;padding:30px;border:1px solid #a9b6c7;color:var(--ink);background:#fff}dialog::backdrop{background:#26364d35}dialog p{font-size:14px}#source-list{margin-top:25px}#source-list>div{border-top:1px solid var(--line);padding:13px 0;font-size:13px}#source-list strong{font-weight:500}#source-list small{display:block;font-size:11px;color:var(--sub)}#source-list a{font-size:12px}button:disabled{opacity:.5}button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:#fbe9f0}.mobile-only{display:none}noscript{display:block;padding:30px}@media(max-width:700px){.mobile-only{display:inline-block}header{padding:16px 17px;align-items:flex-start}h1{font-size:15px}h1 span{display:block;font-size:17px;margin:0;letter-spacing:0}header p{font-size:10px;letter-spacing:0}.origin{font-size:10px;max-width:135px}.origin button{font-size:10px;white-space:normal;line-height:1.35;text-align:right}#drawing{height:1000px}.drawing-tools{padding:12px 17px;flex-wrap:wrap;justify-content:flex-start}.drawing-tools>span:nth-child(2){order:3;width:100%;font-size:11px}.drawing-tools button{padding:5px 9px}.drawing-tools>span:first-child{width:100%;margin-bottom:2px}footer{padding:14px 17px;flex-direction:column;align-items:flex-start;gap:9px}footer>div{gap:8px 15px}aside{position:fixed;top:auto;bottom:15px;right:15px;left:15px;width:auto;max-height:70vh;overflow:auto}dialog{padding:23px}.drawing-scroll:before{content:'用 ← → 横向查看整张图；点选标签查看来源。';position:sticky;left:0;z-index:2;display:block;width:max-content;padding:9px 17px;font-size:11px;color:var(--sub);background:#fff;border-bottom:1px solid var(--line)}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='white' stroke='%23c73264' stroke-width='2'/%3E%3Cpath d='M16 3v26M3 16h26' stroke='%23c73264' stroke-width='1'/%3E%3C/svg%3E"><meta name="description" content="Eveneedle：一座斜着的时间装置。所有时间切片的圆盘同半径；公元 0 年只留基准刻度，悬停事件时在事件平面展开本地刻度盘；远古时间轴压缩、近现代拉伸，悬停最近点会高亮相关事件。"><title>Eveneedle · 以此刻为原点</title><style>:root{color-scheme:light;--ink:#24364e;--sub:#6e7c8d;--line:#dae0e7;--accent:#c73264}*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:14px/1.6 Arial,'PingFang SC','Microsoft YaHei',sans-serif}button,input{font:inherit;color:inherit}button{background:#fff;border:1px solid var(--line);padding:7px 12px;cursor:pointer}button:hover{border-color:var(--accent);color:var(--accent)}button:focus-visible,a:focus-visible,svg:focus-visible{outline:2px solid var(--accent);outline-offset:3px}a{color:inherit;text-underline-offset:4px}header{display:flex;justify-content:space-between;align-items:center;padding:22px 30px 16px;gap:20px;border-bottom:1px solid var(--line)}h1{font-size:20px;letter-spacing:2px;margin:0;font-weight:500;line-height:1.5}h1 span{font-size:17px;letter-spacing:0;margin-left:22px}header p{margin:3px 0 0;font-size:12px;color:var(--sub);letter-spacing:1px}.origin{display:flex;flex-direction:column;text-align:right;align-items:flex-end;font-size:12px}.origin button{border:0;padding:0;letter-spacing:.4px}.origin span{color:var(--sub)}main{position:relative}.drawing-scroll{width:100%;overflow:auto;overscroll-behavior:contain}#drawing{display:block;min-width:1100px;width:100%;height:max(920px,calc(100vh - 195px));touch-action:none;user-select:none;cursor:grab}#drawing.dragging{cursor:grabbing}#drawing .event-label,#drawing .geo-pin,#drawing .time-pin{cursor:pointer;transition:opacity .18s}.hover-card{pointer-events:none}#drawing .event-label:focus{outline:none}#drawing .event-label:focus rect{stroke:var(--accent);stroke-width:1}#drawing .event-label:hover text:first-of-type{fill:var(--accent)}.drawing-tools{display:flex;justify-content:flex-end;align-items:center;gap:9px;padding:12px 30px;border-top:1px solid var(--line);font-size:12px}.drawing-tools>span:first-child{margin-right:auto}.drawing-tools>span:nth-child(2){color:var(--sub);margin-right:15px}.drawing-tools button{font-size:12px;padding:5px 12px}footer{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 30px;border-top:1px solid var(--line);font-size:11px;color:var(--sub)}footer>div{display:flex;gap:18px;flex-wrap:wrap}.legend-item:before{content:'●';color:var(--color);margin-right:5px}aside{position:absolute;right:26px;top:25px;z-index:3;width:330px;padding:23px;background:#fff;border:1px solid #bac5d2;box-shadow:0 8px 35px #23364b12}aside h2,dialog h2{font-size:23px;line-height:1.35;font-weight:500;margin:8px 0 15px}aside p{font-size:13px}aside .meta,.meta{font-size:11px;color:var(--sub)}.close{float:right;border:0;font-size:23px;padding:0 0 0 12px;line-height:1}dl{border-top:1px solid var(--line);font-size:12px}dl>div{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding:7px 0}dd{margin:0;text-align:right}aside a{font-size:12px}form{display:grid;gap:15px}form label{font-size:12px}form input{display:block;width:100%;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:#fff;border-radius:0}dialog{max-width:760px;width:90%;max-height:85vh;padding:30px;border:1px solid #a9b6c7;color:var(--ink);background:#fff}dialog::backdrop{background:#26364d35}dialog p{font-size:14px}#source-list{margin-top:25px}#source-list>div{border-top:1px solid var(--line);padding:13px 0;font-size:13px}#source-list strong{font-weight:500}#source-list small{display:block;font-size:11px;color:var(--sub)}#source-list a{font-size:12px}button:disabled{opacity:.5}button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:#fbe9f0}.mobile-only{display:none}noscript{display:block;padding:30px}@media(max-width:700px){.mobile-only{display:inline-block}header{padding:16px 17px;align-items:flex-start}h1{font-size:15px}h1 span{display:block;font-size:17px;margin:0;letter-spacing:0}header p{font-size:10px;letter-spacing:0}.origin{font-size:10px;max-width:135px}.origin button{font-size:10px;white-space:normal;line-height:1.35;text-align:right}#drawing{height:1000px}.drawing-tools{padding:12px 17px;flex-wrap:wrap;justify-content:flex-start}.drawing-tools>span:nth-child(2){order:3;width:100%;font-size:11px}.drawing-tools button{padding:5px 9px}.drawing-tools>span:first-child{width:100%;margin-bottom:2px}footer{padding:14px 17px;flex-direction:column;align-items:flex-start;gap:9px}footer>div{gap:8px 15px}aside{position:fixed;top:auto;bottom:15px;right:15px;left:15px;width:auto;max-height:70vh;overflow:auto}dialog{padding:23px}.drawing-scroll:before{content:'用 ← → 横向查看整张图；点选标签查看来源。';position:sticky;left:0;z-index:2;display:block;width:max-content;padding:9px 17px;font-size:11px;color:var(--sub);background:#fff;border-bottom:1px solid var(--line)}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
 </style></head><body>
 <header><div><h1>EVENEEDLE<span>以此刻为原点</span></h1><p>r 距离　θ 方位　t 时间 · 远古压缩 / 近现代拉伸 · 公元 0 年基准刻度</p></div><div class="origin"><button id="origin-open" aria-expanded="false">ANN ARBOR · 42.28°N / 83.74°W</button><span id="origin-date">2026-12-08</span></div></header>
-<main><div class="drawing-scroll"><svg id="drawing" role="group" tabindex="0" aria-label="全部历史事件同时呈现的三维斜轴时间装置。公元 0 年处是基准刻度，远古压缩成倒锥，近现代拉伸成梭形；拖动绕盘心旋转，滚轮或加减按钮缩放，悬停吸附最近点并在事件平面显示本地刻度盘。"></svg></div>
+<main><div class="drawing-scroll"><svg id="drawing" role="group" tabindex="0" aria-label="全部历史事件同时呈现的三维斜轴时间装置。公元 0 年处是基准刻度，所有时间切片的圆盘同半径，远古时间轴压缩、近现代拉伸；拖动绕盘心旋转，滚轮或加减按钮缩放，悬停吸附最近点并在事件平面显示本地刻度盘。"></svg></div>
 <div class="drawing-tools"><span id="event-count"></span><span>拖动绕盘心旋转 · 滚轮 / ＋－ 缩放 · Shift 平移 · 悬停本地刻度</span><button id="scroll-left" class="mobile-only" aria-label="向左查看图表">←</button><button id="scroll-right" class="mobile-only" aria-label="向右查看图表">→</button><button id="zoom-out" aria-label="缩小">−</button><button id="zoom-in" aria-label="放大">＋</button><button id="lens-toggle" aria-pressed="false">放大镜</button><button id="reset">复位</button><button id="svg-export">SVG</button><button id="png-export">PNG</button><button id="sources-open">数据与来源</button></div>
 <aside id="detail" hidden><button class="close" id="detail-close" aria-label="关闭事件说明">×</button><p class="meta" id="detail-date"></p><h2 id="detail-title"></h2><p id="detail-note"></p><dl id="detail-values"></dl><p class="meta" id="detail-precision"></p><a id="detail-source" target="_blank" rel="noopener noreferrer"></a></aside>
 <aside id="origin-panel" hidden><button class="close" id="origin-close" aria-label="关闭原点设置">×</button><h2>观察原点</h2><form id="origin-form"><label>名称<input name="name" value="Ann Arbor" maxlength="60" required></label><label>纬度（北＋）<input name="lat" value="42.28" type="number" min="-90" max="90" step="any" required></label><label>经度（东＋）<input name="lon" value="-83.74" type="number" min="-180" max="180" step="any" required></label><button type="submit">重算全部方位与距离</button><button id="origin-reset" type="button">恢复安娜堡</button></form><p class="meta">坐标由作者提供，为约略坐标。时间轴固定为 2026-12-08 版；公元 0 年处只留一圈淡刻度作为基准，悬停时才在事件所在平面展开本地刻度盘。</p></aside>
-<dialog id="sources"><button class="close" id="sources-close" aria-label="关闭来源说明">×</button><h2>一座斜着的时间装置。</h2><p>公元 0 年处只留一圈淡刻度，作为距离 / 方位的基准；悬停一个事件时，会在它所在的时间平面现场画一圈本地刻度盘，移开或换到另一个事件时上一圈立即消失。远古沿轴压缩成倒锥，近现代沿轴拉伸成梭形。轴向位置是日历时间，径向长度是地表大圆距离在局部时间切片上的投影，角度是从正北顺时针的初始方位。</p><p>时间轴不是等比例尺：远古被压缩，近现代被拉开，公元 0 年是两者的接缝。半径也不是全球统一的公里尺，离公元 0 年越远，局部圆盘的半径越小；真实距离在点选详情和 JSON 里保留。</p><p>◇ 事件仅定位时间。宇宙大爆炸没有单一发生地点；全球过程、跨地域协作或地外事件也不编造地球坐标。菱形落在时间轴上只是时间注册，不表示距离为零。</p><p>悬停时最近的点会吸附放大，和它共享叙事线的其他事件保持高亮，其余点与注释降低透明度。关系是编辑线索，不是因果证明。</p><p>滚轮或工具栏的 ＋ / － 直接缩放；点「放大镜」或按 Z 打开一个跟随光标的 1.9× 圆形镜头，适合查看 1900 年之后的密集区。</p><p>地理坐标是今日遗址、城市或机构的近似参考点，不还原板块漂移；声明、发射、发现与事件本身的地点在逐项说明中区分。这是可扩充的跨时代里程碑选集，非穷尽历史或重要性排名。资料核验截止 2026-12-08。</p><a id="data-export" href="./events.json" download="eveneedle-events.json">下载全部事件与来源 JSON</a><div id="source-list"></div></dialog>
-</main><footer><div><span class="legend-item" style="--color:#7954a0">宇宙</span><span class="legend-item" style="--color:#3b7869">地球与生命</span><span class="legend-item" style="--color:#225b91">聚落与文化</span><span class="legend-item" style="--color:#b83c61">社会历史</span><span class="legend-item" style="--color:#c45524">科学技术</span><span>◇ 只有时间坐标</span><span>悬停高亮相关</span><span>＋－ 缩放 / 放大镜</span></div><span id="status" role="status">远古压缩 · 近现代拉伸 · 悬停本地刻度</span></footer>
+<dialog id="sources"><button class="close" id="sources-close" aria-label="关闭来源说明">×</button><h2>一座斜着的时间装置。</h2><p>公元 0 年处只留一圈淡刻度，作为距离 / 方位的基准；悬停一个事件时，会在它所在的时间平面现场画一圈本地刻度盘，移开或换到另一个事件时上一圈立即消失。每个时间切片的圆盘半径相同；只有轴向时间间距被压缩或拉伸。轴向位置是日历时间，径向长度是地表大圆距离按当前事件最大距离归一化后的长度，角度是从正北顺时针的初始方位。</p><p>时间轴不是等比例尺：远古被压缩，近现代被拉开，公元 0 年是两者的接缝。半径按当前 500 个事件的最大地表距离归一化，最远事件落在盘边；改变观察原点会重算这个最大值。真实距离在点选详情和 JSON 里保留。</p><p>◇ 事件仅定位时间。宇宙大爆炸没有单一发生地点；全球过程、跨地域协作或地外事件也不编造地球坐标。菱形落在时间轴上只是时间注册，不表示距离为零。</p><p>悬停时最近的点会吸附放大，和它共享叙事线的其他事件保持高亮，其余点与注释降低透明度。关系是编辑线索，不是因果证明。</p><p>滚轮或工具栏的 ＋ / － 直接缩放；点「放大镜」或按 Z 打开一个跟随光标的 1.9× 圆形镜头，适合查看 1900 年之后的密集区。</p><p>地理坐标是今日遗址、城市或机构的近似参考点，不还原板块漂移；声明、发射、发现与事件本身的地点在逐项说明中区分。这是可扩充的跨时代里程碑选集，非穷尽历史或重要性排名。资料核验截止 2026-12-08。</p><a id="data-export" href="./events.json" download="eveneedle-events.json">下载全部事件与来源 JSON</a><div id="source-list"></div></dialog>
+</main><footer><div><span class="legend-item" style="--color:#7954a0">宇宙</span><span class="legend-item" style="--color:#3b7869">地球与生命</span><span class="legend-item" style="--color:#225b91">聚落与文化</span><span class="legend-item" style="--color:#b83c61">社会历史</span><span class="legend-item" style="--color:#c45524">科学技术</span><span>◇ 只有时间坐标</span><span>悬停高亮相关</span><span>＋－ 缩放 / 放大镜</span></div><span id="status" role="status">圆盘等大 · 时间轴压缩/拉伸 · 悬停本地刻度</span></footer>
 <noscript>交互需要 JavaScript。<a href="./eveneedle.svg">查看完整矢量图</a>。</noscript><script type="module">// Generated from DBpedia and Wikidata event rows (see docs/DATA.md).
 // These records fill the spindle; the 51 hand-curated events remain the labeled anchors.
 const extraEvents = [
@@ -9157,7 +9157,6 @@ const DISK_E2 = vnorm(vcross(AXIS, DISK_E1));
 const WORLD_RADIUS = 250;
 const ANCIENT_LEN = 310;
 const MODERN_LEN = 500;
-const TOP_ENVELOPE = 0.16;
 const MAX_AGE = 13.8e9;
 const ANCIENT_LOG = Math.log1p(MAX_AGE);
 const TOP_YEAR = (() => {
@@ -9199,14 +9198,13 @@ function modernProgress(year) {
 }
 
 // Returns axial position (negative = deep past, 0 = year zero, positive = modern)
-// and the local radius envelope that turns the cloud into a spindle.
+// Every time slice shares the same disk radius; only the axial spacing changes.
 function timeline(year) {
   if (year <= 0) {
     const frac = clamp(Math.log1p(-year) / ANCIENT_LOG, 0, 1);
     return {
       segment: year === 0 ? 'disk' : 'ancient',
       s: -ANCIENT_LEN * frac,
-      env: Math.pow(1 - frac, 1.15),
       frac,
     };
   }
@@ -9214,7 +9212,6 @@ function timeline(year) {
   return {
     segment: 'modern',
     s: MODERN_LEN * v,
-    env: TOP_ENVELOPE + (1 - TOP_ENVELOPE) * Math.pow(1 - v, 1.35),
     v,
   };
 }
@@ -9248,15 +9245,21 @@ function geography(origin, point) {
   return { distance, bearing };
 }
 
-function distanceRadius(distance) { return WORLD_RADIUS * distance / MAX_DISTANCE_KM; }
+function distanceRadius(distance, maxDistance = MAX_DISTANCE_KM) { return WORLD_RADIUS * distance / maxDistance; }
 
-function coordinates(event, origin = DEFAULT_ORIGIN) {
+function eventDistanceScale(data, origin = DEFAULT_ORIGIN) {
+  let max = 0;
+  for (const e of data) if (e.point) max = Math.max(max, geography(origin, e.point).distance);
+  return Math.max(1000, Math.ceil(max / 500) * 500);
+}
+
+function coordinates(event, origin = DEFAULT_ORIGIN, maxDistance = MAX_DISTANCE_KM) {
   const year = yearOf(event), t = timeline(year), age = lookback(event, EDITION_DATE);
   if (!event.point) {
     return { year, age, ...t, located: false, position: axisPoint(t.s) };
   }
   const { distance, bearing } = geography(origin, event.point);
-  const r = distanceRadius(distance) * t.env;
+  const r = distanceRadius(distance, maxDistance);
   const theta = rad(bearing ?? 0);
   const radial = vadd(vmul(DISK_E1, Math.cos(theta)), vmul(DISK_E2, Math.sin(theta)));
   return {
@@ -9309,25 +9312,7 @@ const TIME_TICKS = [
   [-13.8e9, '138 亿年前'], [-1e6, '100 万年前'], [-1000, '公元前 1000 年'], [0, '公元 0 年'],
   [1000, '1000 年'], [1800, '1800'], [1900, '1900'], [1950, '1950'], [2000, '2000'], [TOP_YEAR, '2026'],
 ];
-const SPINDLE_YEARS = [-13.8e9, -1e9, -1e8, -1e7, -1e6, -1e5, -1e4, -1000, -100, 0, 100, 500, 1000, 1500, 1800, 1900, 1950, 2000, TOP_YEAR];
-const RING_DISTANCES = [5000, 10000, 15000, 20000];
-function convexHull(points) {
-  const pts = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  if (pts.length < 3) return pts;
-  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lower = [];
-  for (const p of pts) {
-    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
-    lower.push(p);
-  }
-  const upper = [];
-  for (let i = pts.length - 1; i >= 0; i--) {
-    const p = pts[i];
-    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
-    upper.push(p);
-  }
-  return lower.slice(0, -1).concat(upper.slice(0, -1));
-}
+const TIME_SLICES = [-13.8e9, -1e9, -1e8, -1e7, -1e6, -1e5, -1e4, -1000, -100, 0, 100, 500, 1000, 1500, 1800, 1900, 1950, 2000, TOP_YEAR];
 
 function drawScene(data, origin, view, { width = 1440, height = 1000, selected = null, hovered = null, lens = null } = {}) {
   const yaw = view.yaw || 0, pitch = view.pitch || 0;
@@ -9343,7 +9328,8 @@ function drawScene(data, origin, view, { width = 1440, height = 1000, selected =
     return `<polyline points="${pts}" fill="none" stroke="${color}" stroke-width="${weight}" ${dash ? `stroke-dasharray="${dash}"` : ''}/>`;
   };
 
-  const mapped = data.map(e => ({ e, ...coordinates(e, origin) }));
+  const maxDistance = eventDistanceScale(data, origin);
+  const mapped = data.map(e => ({ e, ...coordinates(e, origin, maxDistance) }));
   const byId = new Map(mapped.map(d => [d.e.id, d]));
   const screen = new Map(mapped.map(d => [d.e.id, P(d.position)]));
   const hoveredEvent = hovered ? byId.get(hovered)?.e : null;
@@ -9353,26 +9339,11 @@ function drawScene(data, origin, view, { width = 1440, height = 1000, selected =
   const opacity = id => dim(id) ? .2 : 1;
 
   let svg = `<g stroke-linecap="round" stroke-linejoin="round">`;
-  // The ancient side is the inverted top: a cone from the year-zero plate down
-  // to the Big Bang point. A faint fill makes the volume legible in silhouette.
-  const apex = P(axisPoint(-ANCIENT_LEN));
-  const rim = Array.from({ length: 97 }, (_, i) => xy(radialPoint(i * Math.PI / 48, WORLD_RADIUS, 0))).join(' ');
-  svg += `<polygon points="${n(apex[0])},${n(apex[1])} ${rim}" fill="#eef4fa" fill-opacity=".42" stroke="#b9c8db" stroke-width=".9" stroke-opacity=".65"/>`;
-  // A faint convex silhouette gives the modern spindle a body without hiding
-  // the individual event pins.
-  const topRing = Array.from({ length: 33 }, (_, i) => {
-    const [x, y] = P(radialPoint(i * Math.PI / 16, WORLD_RADIUS * timeline(TOP_YEAR).env, MODERN_LEN));
-    return [x, y];
-  });
-  const baseRing = Array.from({ length: 33 }, (_, i) => {
-    const [x, y] = P(radialPoint(i * Math.PI / 16, WORLD_RADIUS, 0));
-    return [x, y];
-  });
-  const hull = convexHull([...topRing, ...baseRing]);
-  svg += `<polygon points="${hull.map(p => `${n(p[0])},${n(p[1])}`).join(' ')}" fill="#eef4fa" fill-opacity=".34" stroke="#b9c8db" stroke-width=".9" stroke-opacity=".65"/>`;
-  // A dial is a scale, not a plate. At rest the year-zero dial is a faint tick
-  // ring; when an event is hovered the old dial disappears and a local dial is
-  // drawn in that event's plane, with the same bearing/distance frame.
+  const ringDistances = [...new Set([.25, .5, .75, 1].map(f => Math.max(500, Math.round(maxDistance * f / 500) * 500)))].sort((a, b) => a - b);
+  const kmLabel = km => km >= 1000 ? `${+(km / 1000).toFixed(1)}k` : `${km}km`;
+
+  // Every time plane has the same radius. The object is an oblique cylinder of
+  // equal disks; the time axis is only compressed/stretched in spacing.
   const dialTicks = (s, R, color, major) => {
     let out = '';
     for (let deg = 0; deg < 360; deg += 10) {
@@ -9388,49 +9359,46 @@ function drawScene(data, origin, view, { width = 1440, height = 1000, selected =
     return out + `</g>`;
   };
   const localDial = d => {
-    const R = WORLD_RADIUS * d.env, s = d.s;
+    const R = WORLD_RADIUS, s = d.s;
     const fill = Array.from({ length: 97 }, (_, i) => xy(radialPoint(i * Math.PI / 48, R, s))).join(' ');
     let out = `<polygon points="${fill}" fill="#c73264" fill-opacity=".035"/>`;
     out += ring(R, s, '#c73264', '', 1.25);
     out += dialTicks(s, R, '#d8a2b7', '#c73264');
-    for (const km of RING_DISTANCES) {
-      const rr = distanceRadius(km) * d.env;
-      out += ring(rr, s, km === 20000 ? '#8798ab' : '#d6e0ea', km === 20000 ? '' : '4 5', km === 20000 ? 1.1 : .7);
+    for (const km of ringDistances) {
+      const rr = distanceRadius(km, maxDistance);
+      out += ring(rr, s, km === maxDistance ? '#8798ab' : '#d6e0ea', km === maxDistance ? '' : '4 5', km === maxDistance ? 1.1 : .7);
     }
     for (let deg = 0; deg < 360; deg += 30) {
       const a = deg * Math.PI / 180;
       out += line(axisPoint(s), radialPoint(a, R, s), deg % 90 ? '#e3e9f0' : '#c9d4e1', '', deg % 90 ? .7 : .9);
     }
     if (d.located) out += line(axisPoint(s), d.position, '#c73264', '4 5', 1.05, .9);
-    if (R > 150) {
-      for (const [deg, label] of [[0, 'N / 北'], [90, 'E / 东'], [180, 'S / 南'], [270, 'W / 西']]) {
-        out += at(radialPoint(deg * Math.PI / 180, R + 14, s), label, 9.5, '#536278', 'middle', 500);
-      }
+    for (const [deg, label] of [[0, 'N / 北'], [90, 'E / 东'], [180, 'S / 南'], [270, 'W / 西']]) {
+      out += at(radialPoint(deg * Math.PI / 180, R + 14, s), label, 9.5, '#536278', 'middle', 500);
     }
-    if (R > 96) {
-      for (const km of RING_DISTANCES) {
-        const p = radialPoint(300 * Math.PI / 180, distanceRadius(km) * d.env, s);
-        const [x, y] = P(p);
-        out += `<circle cx="${n(x)}" cy="${n(y)}" r="1.8" fill="#7c8a9a"/>` + text(x, y - 5, `${km / 1000}k`, 9, '#697789', 'middle');
-      }
+    for (const km of ringDistances) {
+      const p = radialPoint(300 * Math.PI / 180, distanceRadius(km, maxDistance), s);
+      const [x, y] = P(p);
+      out += `<circle cx="${n(x)}" cy="${n(y)}" r="1.8" fill="#7c8a9a"/>` + text(x, y - 5, kmLabel(km), 9, '#697789', 'middle');
     }
     return `<g class="local-dial" data-event="${escapeXML(d.e.id)}">${out}</g>`;
   };
 
-  // The spindle itself: a wire cage through sampled time slices.
+  // A wire cage of equal disks. The time axis only changes the spacing between
+  // rings; it never changes their radius.
   svg += `<g class="structure" opacity="${hovered ? .34 : 1}">`;
   for (let a = 0; a < 360; a += 30) {
     const angle = a * Math.PI / 180;
-    const pts = SPINDLE_YEARS.map(year => {
+    const pts = TIME_SLICES.map(year => {
       const t = timeline(year);
-      return xy(radialPoint(angle, WORLD_RADIUS * t.env, t.s));
+      return xy(radialPoint(angle, WORLD_RADIUS, t.s));
     }).join(' ');
     svg += `<polyline points="${pts}" fill="none" stroke="#b9c8db" stroke-width=".85" opacity=".82"/>`;
   }
-  for (const year of SPINDLE_YEARS) {
+  for (const year of TIME_SLICES) {
     const t = timeline(year);
-    if (year === 0 || t.env < .015) continue;
-    svg += ring(WORLD_RADIUS * t.env, t.s, year === TOP_YEAR ? '#b07b91' : '#c0cedf', year === TOP_YEAR ? '' : '3 5', year === TOP_YEAR ? 1.2 : .7);
+    if (year === 0) continue;
+    svg += ring(WORLD_RADIUS, t.s, year === TOP_YEAR ? '#b07b91' : '#c0cedf', year === TOP_YEAR ? '' : '3 5', year === TOP_YEAR ? 1.2 : .7);
   }
   if (!hovered) svg += baseDial();
   svg += `</g>`;
@@ -9555,13 +9523,13 @@ function drawScene(data, origin, view, { width = 1440, height = 1000, selected =
     lensSvg += `<g class="lens-copy" clip-path="url(#lens-clip)" pointer-events="none" aria-hidden="true"><g id="lens-transform" transform="translate(${n(cx)} ${n(cy)}) scale(${k}) translate(${n(-cx)} ${n(-cy)})">${lensScene}</g></g>`;
     lensSvg += `<circle id="lens-rim" cx="${n(cx)}" cy="${n(cy)}" r="${n(radius)}" fill="none" stroke="#c73264" stroke-width="1.3" pointer-events="none"/>`;
   }
-  return { svg: scene + lensSvg + card, mapped, hits };
+  return { svg: scene + lensSvg + card, mapped, hits, maxDistance };
 }
 
 function exportDrawing(data, origin, view, selected = null) {
   const width = 1800, height = 1350;
-  const { svg } = drawScene(data, origin, view, { width, height, selected });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1440" viewBox="0 0 1800 1440"><title>Eveneedle · 以此刻为原点</title><desc>一张三维斜轴时间装置。公元 0 年处是距离/方位的时间盘；远古沿轴压缩成倒锥，近现代沿轴拉伸成梭形。半径是局部时间切片上的地表距离，角度是初始方位，轴向位置是日历时间。</desc><style>text{font-family:Arial,'PingFang SC','Microsoft YaHei',sans-serif}.event-label{cursor:default}</style><rect width="1800" height="1440" fill="white"/><text x="30" y="34" font-size="15" fill="#1a2c43" letter-spacing="2">EVENEEDLE / 以此刻为原点</text><text x="1770" y="34" text-anchor="end" font-size="12" fill="#627084">${escapeXML(origin.name)} · ${origin.lat}°, ${origin.lon}° · ${escapeXML(origin.date)}</text><g transform="translate(0 35)">${svg}</g><path d="M28 1386H1772" stroke="#c6ced7"/><text x="30" y="1410" font-size="12" fill="#536278">r 距离（局部半径按时间压缩） · θ 初始方位 · t 时间（远古压缩 / 近现代拉伸） · ${data.length} 个事件 · 公元 0 年时间盘</text><text x="30" y="1431" font-size="11" fill="#768294">原创重绘 / 2026-12-08 · 来源及年代精度见逐项元数据 · https://github.com/PseudoPau/Eveneedle</text><metadata>${escapeXML(JSON.stringify({ schema: 'eveneedle-v1', mapping: { radius: 'great-circle distance × local time envelope', angle: 'initial bearing clockwise from north', axis: 'non-linear calendar time; ancient compressed, modern stretched', disk: 'year 0' }, origin, events: data }))}</metadata></svg>`;
+  const { svg, maxDistance } = drawScene(data, origin, view, { width, height, selected });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1440" viewBox="0 0 1800 1440"><title>Eveneedle · 以此刻为原点</title><desc>一张三维斜轴时间装置。每个时间切片的圆盘半径相同；时间轴在远古压缩、在近现代拉伸。半径是当前数据最大地表距离内的相对长度，角度是初始方位，轴向位置是日历时间。</desc><style>text{font-family:Arial,'PingFang SC','Microsoft YaHei',sans-serif}.event-label{cursor:default}</style><rect width="1800" height="1440" fill="white"/><text x="30" y="34" font-size="15" fill="#1a2c43" letter-spacing="2">EVENEEDLE / 以此刻为原点</text><text x="1770" y="34" text-anchor="end" font-size="12" fill="#627084">${escapeXML(origin.name)} · ${origin.lat}°, ${origin.lon}° · ${escapeXML(origin.date)}</text><g transform="translate(0 35)">${svg}</g><path d="M28 1386H1772" stroke="#c6ced7"/><text x="30" y="1410" font-size="12" fill="#536278">r 距离（0–${maxDistance.toLocaleString('zh-CN')} km） · θ 初始方位 · t 时间（远古压缩 / 近现代拉伸） · ${data.length} 个事件 · 等大时间盘</text><text x="30" y="1431" font-size="11" fill="#768294">原创重绘 / 2026-12-08 · 来源及年代精度见逐项元数据 · https://github.com/PseudoPau/Eveneedle</text><metadata>${escapeXML(JSON.stringify({ schema: 'eveneedle-v1', mapping: { radius: 'great-circle distance normalized to current maximum', angle: 'initial bearing clockwise from north', axis: 'non-linear calendar time; ancient compressed, modern stretched', disk: 'equal radius at every time' }, origin, events: data }))}</metadata></svg>`;
 }
 
 const $ = s => document.querySelector(s), drawing = $('#drawing');

@@ -5,8 +5,8 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {
   ANCIENT_LEN, AXIS, DEFAULT_ORIGIN, DISK_E1, DISK_E2, EARTH_RADIUS_KM, EDITION_DATE,
-  MAX_AGE, MAX_DISTANCE_KM, MODERN_LEN, MODERN_STOPS, TOP_ENVELOPE, TOP_YEAR, WORLD_RADIUS,
-  ageLabel, axisPoint, clamp, coordinates, distanceRadius, escapeXML, eventYear, geography,
+  MAX_AGE, MAX_DISTANCE_KM, MODERN_LEN, MODERN_STOPS, TOP_YEAR, WORLD_RADIUS,
+  ageLabel, axisPoint, clamp, coordinates, distanceRadius, escapeXML, eventDistanceScale, eventYear, geography,
   lookback, modernProgress, orbitPoint, project, radialPoint, timeline, validOrigin, yearOf,
 } from '../src/model.js';
 import {events, relatedEvents, THREAD_NAMES} from '../src/events.js';
@@ -29,14 +29,11 @@ test('the slanted axis and disk basis are orthonormal', () => {
 test('time is compressed in the deep past, stretched in the modern era and meets at year zero', () => {
   const zero = timeline(0);
   near(zero.s, 0);
-  assert.equal(zero.env, 1);
   assert.equal(zero.segment, 'disk');
   const bigBang = timeline(-MAX_AGE);
   near(bigBang.s, -ANCIENT_LEN);
-  near(bigBang.env, 0);
   const now = timeline(TOP_YEAR);
   near(now.s, MODERN_LEN);
-  near(now.env, TOP_ENVELOPE);
   const years = [-MAX_AGE, -1e9, -1e6, -1000, 0, 1000, 1800, 1900, 1950, 2000, TOP_YEAR];
   for (let i = 1; i < years.length; i++) assert.ok(timeline(years[i]).s > timeline(years[i - 1]).s);
   assert.ok((timeline(TOP_YEAR).s - timeline(0).s) / 2026 > (timeline(0).s - timeline(-MAX_AGE).s) / MAX_AGE);
@@ -71,26 +68,31 @@ test('geography uses great-circle distance and a north-clockwise initial bearing
   assert.equal(geography(DEFAULT_ORIGIN, antipode).bearing, null);
 });
 
-test('radius is local distance, axial position is time, and the envelope remains independent', () => {
+test('radius is distance, axial position is time, and every slice has the same radius', () => {
   const origin = {lat: 0, lon: 0};
   const old = {id: 'old', year: 1800, point: {lat: 40, lon: 10}};
   const recent = {...old, id: 'recent', year: 2020};
   const far = {...old, id: 'far', point: {lat: -20, lon: 10}};
   const a = coordinates(old, origin), b = coordinates(recent, origin), c = coordinates(far, origin);
   near(a.distance, b.distance); assert.notEqual(a.s, b.s);
-  assert.notEqual(a.r, b.r); // the local envelope shrinks toward 2026
+  near(a.r, b.r); // every time disk has the same radius
   assert.notEqual(a.r, c.r); near(a.s, c.s);
   for (const p of [a.position, b.position, c.position]) assert.ok(p.every(Number.isFinite));
   assert.ok(a.distance >= 0 && a.distance <= MAX_DISTANCE_KM);
   assert.ok(a.bearing >= 0 && a.bearing < 360);
   assert.equal(distanceRadius(0), 0);
   near(distanceRadius(MAX_DISTANCE_KM), WORLD_RADIUS);
+  const scale = eventDistanceScale(events, DEFAULT_ORIGIN);
+  assert.ok(scale >= 1000 && scale <= MAX_DISTANCE_KM);
+  const farthest = events.filter(e => e.point).sort((a, b) => geography(DEFAULT_ORIGIN, b.point).distance - geography(DEFAULT_ORIGIN, a.point).distance)[0];
+  const fc = coordinates(farthest, DEFAULT_ORIGIN, scale);
+  assert.ok(fc.r > WORLD_RADIUS * .9 && fc.r <= WORLD_RADIUS);
 });
 
 test('the year-zero disk carries the full distance scale and the axis center is fixed under orbit', () => {
   const fake = {id: 'center', year: 0, point: {lat: DEFAULT_ORIGIN.lat, lon: DEFAULT_ORIGIN.lon}};
   const c = coordinates(fake, DEFAULT_ORIGIN);
-  near(c.s, 0); assert.equal(c.env, 1); assert.equal(c.distance, 0);
+  near(c.s, 0); assert.equal(c.distance, 0);
   near(len(c.position), 0);
   const p = [40, -20, 100], turned = orbitPoint(p, .9, -.2);
   near(len(p), len(turned));
@@ -224,7 +226,7 @@ test('selecting an event keeps its annotation pressed and exports the same data'
   assert.ok(svg.endsWith('</svg>'));
   assert.ok(svg.includes('Eveneedle · 以此刻为原点'));
   assert.ok(svg.includes('500 个事件'));
-  assert.ok(svg.includes('公元 0 年时间盘'));
+  assert.ok(svg.includes('等大时间盘'));
   assert.equal((svg.match(/class="event-label/g) || []).length, events.filter(e => e.anchor).length);
 });
 

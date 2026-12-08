@@ -24,7 +24,6 @@ export const DISK_E2 = vnorm(vcross(AXIS, DISK_E1));
 export const WORLD_RADIUS = 250;
 export const ANCIENT_LEN = 310;
 export const MODERN_LEN = 500;
-export const TOP_ENVELOPE = 0.16;
 export const MAX_AGE = 13.8e9;
 const ANCIENT_LOG = Math.log1p(MAX_AGE);
 export const TOP_YEAR = (() => {
@@ -66,14 +65,13 @@ export function modernProgress(year) {
 }
 
 // Returns axial position (negative = deep past, 0 = year zero, positive = modern)
-// and the local radius envelope that turns the cloud into a spindle.
+// Every time slice shares the same disk radius; only the axial spacing changes.
 export function timeline(year) {
   if (year <= 0) {
     const frac = clamp(Math.log1p(-year) / ANCIENT_LOG, 0, 1);
     return {
       segment: year === 0 ? 'disk' : 'ancient',
       s: -ANCIENT_LEN * frac,
-      env: Math.pow(1 - frac, 1.15),
       frac,
     };
   }
@@ -81,7 +79,6 @@ export function timeline(year) {
   return {
     segment: 'modern',
     s: MODERN_LEN * v,
-    env: TOP_ENVELOPE + (1 - TOP_ENVELOPE) * Math.pow(1 - v, 1.35),
     v,
   };
 }
@@ -115,15 +112,21 @@ export function geography(origin, point) {
   return { distance, bearing };
 }
 
-export function distanceRadius(distance) { return WORLD_RADIUS * distance / MAX_DISTANCE_KM; }
+export function distanceRadius(distance, maxDistance = MAX_DISTANCE_KM) { return WORLD_RADIUS * distance / maxDistance; }
 
-export function coordinates(event, origin = DEFAULT_ORIGIN) {
+export function eventDistanceScale(data, origin = DEFAULT_ORIGIN) {
+  let max = 0;
+  for (const e of data) if (e.point) max = Math.max(max, geography(origin, e.point).distance);
+  return Math.max(1000, Math.ceil(max / 500) * 500);
+}
+
+export function coordinates(event, origin = DEFAULT_ORIGIN, maxDistance = MAX_DISTANCE_KM) {
   const year = yearOf(event), t = timeline(year), age = lookback(event, EDITION_DATE);
   if (!event.point) {
     return { year, age, ...t, located: false, position: axisPoint(t.s) };
   }
   const { distance, bearing } = geography(origin, event.point);
-  const r = distanceRadius(distance) * t.env;
+  const r = distanceRadius(distance, maxDistance);
   const theta = rad(bearing ?? 0);
   const radial = vadd(vmul(DISK_E1, Math.cos(theta)), vmul(DISK_E2, Math.sin(theta)));
   return {
