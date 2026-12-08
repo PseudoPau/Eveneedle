@@ -71,7 +71,7 @@ africa asia americas print science space flight war nuclear
 rights global health climate computing cern industry
 ```
 
-悬停时，与当前事件共享至少一条 thread 的事件保持高亮；其余事件降到 20% 透明度。关系是编辑线索，不是因果证明，也不代表历史学共识。
+悬停时，与当前事件共享至少一条 thread 的事件保持高亮；其余事件降到 20% 透明度。手工锚点使用上面的主题/地区线；自动填充点使用复合线 `${theme}-${era}`（例如 `war-19c`、`disaster-20c`、`politics-20c`），把同一主题、同一时代的事件聚在一起。关系是编辑线索，不是因果证明，也不代表历史学共识。
 
 ## 来源与精度
 
