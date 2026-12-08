@@ -17,6 +17,8 @@ button:hover{border-color:var(--gold);color:var(--gold)}button:focus-visible{out
 main{display:grid;grid-template-columns:minmax(0,1fr) 330px;height:calc(100vh - 64px);position:relative}
 .stage{position:relative;min-width:0;overflow:hidden;background:radial-gradient(circle at 54% 44%,#0c1424 0%,#080c14 44%,#05070c 100%)}
 #sky{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#sky.dragging{cursor:grabbing}
+.origin-tag{position:absolute;z-index:3;transform:translate(14px,-50%);background:rgba(12,18,29,.9);border:1px solid #6f5a3a;color:#f2ead8;padding:6px 9px;text-align:left;border-radius:2px;cursor:pointer;box-shadow:0 8px 24px #0006;line-height:1.35;max-width:210px}
+.origin-tag:hover{border-color:var(--accent);color:var(--accent)}.origin-tag b{display:block;font-size:9px;letter-spacing:1.5px;color:var(--gold);font-weight:500}.origin-tag span{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.origin-tag small{display:block;font-size:9px;color:#8d98aa;white-space:nowrap}
 .hint{position:absolute;left:22px;bottom:18px;color:#6d7788;font-size:11px;letter-spacing:.4px;pointer-events:none}
 .axis-key{position:absolute;left:22px;top:18px;color:#6d7788;font-size:11px;line-height:1.8;pointer-events:none}
 .axis-key b{color:var(--gold);font-weight:500}
@@ -35,6 +37,7 @@ aside{background:rgba(9,13,21,.94);border-left:1px solid var(--line);display:fle
 .row .y{font-size:9.5px;color:#7c8798;white-space:nowrap}
 .card{position:absolute;width:240px;padding:12px 13px;background:#0c121d;border:1px solid #6f5a3a;box-shadow:0 14px 40px #0008;pointer-events:none;display:none;z-index:4}
 .card.on{display:block}.card h3{margin:0 0 5px;font-size:14px;line-height:1.35;font-weight:600;color:#f4ead8}.card .meta{font-size:10px;color:#8d98aa;margin:0 0 7px}.card p{margin:0;font-size:11px;color:#b5ac9c;max-height:64px;overflow:hidden}.card .src{font-size:10px;color:var(--gold);display:block;margin-top:8px}
+dialog{width:min(430px,calc(100vw - 32px));background:#0d131e;color:var(--ink);border:1px solid #6f5a3a;padding:20px;border-radius:2px;box-shadow:0 30px 90px #000c}dialog::backdrop{background:#02040a9e}dialog h2{margin:0 0 4px;font-size:17px;font-weight:600}dialog p{margin:0 0 16px;color:#8d98aa;font-size:11px}.field{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center;margin:9px 0}.field label{font-size:11px;color:#b8b1a3}.field input,.field select{width:100%;background:#080d15;border:1px solid #2a3445;color:var(--ink);padding:8px 9px;border-radius:2px;font:inherit;font-size:12px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.dialog-actions button[type=submit]{border-color:var(--gold);color:var(--gold)}
 .detail{position:absolute;right:16px;bottom:16px;width:330px;max-height:34vh;overflow:auto;background:#0b111b;border:1px solid #3a4658;padding:15px 16px;display:none;z-index:5}.detail.on{display:block}.detail h3{margin:0 0 8px;font-size:16px}.detail p{font-size:11.5px;color:#b8b1a3}.detail a{color:var(--gold);font-size:11px}.detail button{float:right;border:0;padding:0;font-size:20px;line-height:1}
 .legend{position:absolute;left:22px;bottom:40px;display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#8d98aa;pointer-events:none}.legend i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:4px;vertical-align:1px}
 @media(max-width:900px){main{grid-template-columns:1fr}aside{position:absolute;left:0;right:0;bottom:0;height:38vh;z-index:6;border-left:0;border-top:1px solid var(--line);display:none}aside.open{display:flex}.detail{right:10px;bottom:calc(38vh + 10px);width:calc(100% - 20px)}.legend{bottom:auto;top:18px;left:auto;right:18px}.axis-key{display:none}.hint{bottom:12px}}
@@ -46,12 +49,14 @@ aside{background:rgba(9,13,21,.94);border-left:1px solid var(--line);display:fle
   <div class="header-actions">
     <button id="color-mode">按地区着色</button>
     <button id="catalog-toggle" aria-expanded="false">目录</button>
+    <button id="origin-edit">修改原点</button>
     <button id="reset">复位视角</button>
   </div>
 </header>
 <main>
   <section class="stage">
     <canvas id="sky" aria-label="事件星空；拖动旋转，悬停读取事件"></canvas>
+    <button id="origin-tag" class="origin-tag" type="button" aria-label="修改观察原点"><b>原点 / ORIGIN</b><span id="origin-name">Ann Arbor</span><small id="origin-coord">42.28°, -83.74°</small></button>
     <div class="axis-key"><b>t</b> ↓ 远古 · ↑ 2026<br><b>粗细</b> 远古短粗 · 现代长细<br><b>0</b> 公元 0 年刻度</div>
     <div class="legend" id="legend"></div>
     <div class="hint">拖动旋转 · 滚轮缩放 · 悬停星点 · 目录浏览 500 个事件</div>
@@ -59,9 +64,20 @@ aside{background:rgba(9,13,21,.94);border-left:1px solid var(--line);display:fle
     <div class="detail" id="detail"><button id="detail-close" aria-label="关闭">×</button><p class="meta" id="detail-meta"></p><h3 id="detail-title"></h3><p id="detail-note"></p><a id="detail-source" target="_blank" rel="noopener noreferrer"></a></div>
   </section>
   <aside id="catalog"><div class="catalog-head"><h2>事件目录</h2><input class="search" id="search" placeholder="搜索标题或年份…" autocomplete="off"><div class="catalog-meta"><span id="count">…</span><span>悬停预览 · 点击打开</span></div></div><div class="catalog-list" id="list"></div></aside>
+<dialog id="origin-dialog">
+  <form id="origin-form">
+    <h2>修改观察原点</h2>
+    <p>星点的距离、方位和可见时间都会围绕这个坐标重算。</p>
+    <div class="field"><label for="origin-preset">城市</label><select id="origin-preset"><option value="">自定义</option><option value="42.2808,-83.7430,Ann Arbor">Ann Arbor</option><option value="39.9042,116.4074,Beijing">北京</option><option value="51.5074,-0.1278,London">伦敦</option><option value="40.7128,-74.0060,New York">纽约</option><option value="-23.5505,-46.6333,São Paulo">圣保罗</option><option value="-33.9249,18.4241,Cape Town">开普敦</option><option value="28.6139,77.2090,Delhi">德里</option><option value="35.6762,139.6503,Tokyo">东京</option></select></div>
+    <div class="field"><label for="origin-input-name">名称</label><input id="origin-input-name" value="Ann Arbor" autocomplete="off"></div>
+    <div class="field"><label for="origin-lat">纬度</label><input id="origin-lat" type="number" step="0.0001" min="-90" max="90" value="42.2808"></div>
+    <div class="field"><label for="origin-lon">经度</label><input id="origin-lon" type="number" step="0.0001" min="-180" max="180" value="-83.7430"></div>
+    <div class="dialog-actions"><button type="button" id="origin-cancel">取消</button><button type="submit">应用原点</button></div>
+  </form>
+</dialog>
 </main>
 <script type="module">
-import {coordinates,eventDistanceScale,DEFAULT_ORIGIN,eventYear,orbitPoint,project,axisPoint,timeline,ANCIENT_LEN,MODERN_LEN,TOP_YEAR,yearOf} from '../src/model.js';
+import {coordinates,eventDistanceScale,DEFAULT_ORIGIN,eventYear,orbitPoint,project,axisPoint,radialPoint,timeline,ANCIENT_LEN,MODERN_LEN,TOP_YEAR,yearOf} from '../src/model.js';
 const palette={cosmos:'#b69cff',earth:'#57c6a0',culture:'#6ea8ff',history:'#e0526a',science:'#ff9a55',personal:'#f0c674'};
 const catName={cosmos:'宇宙',earth:'地球与生命',culture:'聚落与文化',history:'社会与历史',science:'科学技术',personal:'我的事件'};
 const regionPalette={europe:'#6ea8ff',asia:'#e0526a',americas:'#57c6a0',africa:'#ff9a55','middle-east':'#b69cff',oceania:'#f0c674',other:'#d7c29b'};
@@ -69,8 +85,8 @@ const regionName={europe:'欧洲',asia:'亚洲',americas:'美洲',africa:'非洲
 const regionOf=e=>{const p=e.point;if(!p)return 'other';const {lat,lon}=p;if(25<=lon&&lon<=65&&12<=lat&&lat<=42)return 'middle-east';if(-25<=lon&&lon<=45&&35<=lat&&lat<=72)return 'europe';if(-20<=lon&&lon<=55&&-35<=lat&&lat<=37)return 'africa';if(45<=lon&&lon<=180&&-10<=lat&&lat<=80)return 'asia';if(-170<=lon&&lon<=-30&&-60<=lat&&lat<=75)return 'americas';if(110<=lon&&lon<=180&&-50<=lat&&lat<=0)return 'oceania';return 'other';};
 let colorMode='category';
 const allEvents=(await (await fetch('../events.json')).json()).events;
-const origin={...DEFAULT_ORIGIN};
-const maxDistance=eventDistanceScale(allEvents,origin);
+let origin={...DEFAULT_ORIGIN};
+let maxDistance=eventDistanceScale(allEvents,origin);
 const view={yaw:1.05,pitch:-.1,zoom:1,panX:0,panY:0};
 const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
 let w=0,h=0,dpr=1,hovered=null,selected=null,drag=null,moved=false,positions=[];
@@ -118,6 +134,17 @@ function drawAxis(){
   const z=project(orbitPoint(axisPoint(0),view.yaw,view.pitch),view,w,h);
   ctx.strokeStyle='#f2dfb8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(z[0]-4,z[1]);ctx.lineTo(z[0]+4,z[1]);ctx.stroke();
   ctx.fillStyle='#f2dfb8';ctx.font='600 11px -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif';ctx.fillText('0',z[0]+8,z[1]-7);
+  // A compass cross at the year-zero plane; no ring, just four directions.
+  ctx.save();ctx.strokeStyle='rgba(215,194,155,.5)';ctx.fillStyle='rgba(215,194,155,.78)';ctx.lineWidth=.8;ctx.font='10px -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif';
+  for(const [a,label] of [[0,'N 北'],[90,'E 东'],[180,'S 南'],[270,'W 西']]){
+    const p=project(orbitPoint(radialPoint(a*Math.PI/180,78,0),view.yaw,view.pitch),view,w,h);
+    ctx.beginPath();ctx.moveTo(z[0],z[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,p[0],p[1]-8);
+  }
+  ctx.restore();
+  // Origin marker: a cross, and a DOM label placed at its projection.
+  ctx.save();ctx.strokeStyle='#f0c674';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(z[0]-5,z[1]);ctx.lineTo(z[0]+5,z[1]);ctx.moveTo(z[0],z[1]-5);ctx.lineTo(z[0],z[1]+5);ctx.stroke();ctx.restore();
+  const tag=document.getElementById('origin-tag'); if(tag){tag.style.left=Math.min(w-220,Math.max(4,z[0]+10))+'px';tag.style.top=Math.min(h-46,Math.max(8,z[1]-34))+'px';}
   const ticks=[[-13.8e9,'138 亿年前'],[-1e6,'100 万年前'],[-1000,'公元前 1000 年'],[0,''],[1000,'1000'],[1800,'1800'],[1900,'1900'],[1950,'1950'],[2000,'2000'],[TOP_YEAR,'2026']];
   ctx.font='10px -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif';
   for(const [year,label] of ticks){
@@ -201,6 +228,33 @@ document.getElementById('catalog-toggle').onclick=()=>{const a=document.getEleme
 function renderLegend(){const el=document.getElementById('legend');el.innerHTML='';const src=colorMode==='region'?regionPalette:palette;const names=colorMode==='region'?regionName:catName;const counts={};for(const e of allEvents)counts[colorMode==='region'?regionOf(e):e.category]=(counts[colorMode==='region'?regionOf(e):e.category]||0)+1;for(const [k,v] of Object.entries(src)){const s=document.createElement('span');s.innerHTML=`<i style="background:${v}"></i>${names[k]||k} ${counts[k]||0}`;el.append(s);}}
 renderLegend();
 document.getElementById('color-mode').onclick=()=>{colorMode=colorMode==='category'?'region':'category';document.getElementById('color-mode').textContent=colorMode==='category'?'按地区着色':'按类别着色';renderLegend();renderCatalog(document.getElementById('search').value);draw();};
+const dlg=document.getElementById('origin-dialog');
+function openOrigin(){
+  document.getElementById('origin-input-name').value=origin.name;
+  document.getElementById('origin-lat').value=origin.lat;
+  document.getElementById('origin-lon').value=origin.lon;
+  document.getElementById('origin-name').textContent=origin.name;
+  document.getElementById('origin-coord').textContent=`${origin.lat.toFixed(2)}°, ${origin.lon.toFixed(2)}°`;
+  dlg.showModal();
+}
+document.getElementById('origin-tag').addEventListener('click',openOrigin);
+document.getElementById('origin-edit').addEventListener('click',openOrigin);
+document.getElementById('origin-cancel').addEventListener('click',()=>dlg.close());
+document.getElementById('origin-preset').addEventListener('change',e=>{
+  const v=e.target.value; if(!v)return; const [lat,lon,name]=v.split(',');
+  document.getElementById('origin-lat').value=lat;document.getElementById('origin-lon').value=lon;document.getElementById('origin-input-name').value=name;
+});
+document.getElementById('origin-form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=document.getElementById('origin-input-name').value.trim()||'自定义原点';
+  const lat=Number(document.getElementById('origin-lat').value), lon=Number(document.getElementById('origin-lon').value);
+  if(!Number.isFinite(lat)||lat<-90||lat>90||!Number.isFinite(lon)||lon<-180||lon>180){alert('请输入有效纬度和经度');return;}
+  origin={...DEFAULT_ORIGIN,name,lat,lon};
+  maxDistance=eventDistanceScale(allEvents,origin);
+  document.getElementById('origin-name').textContent=name;
+  document.getElementById('origin-coord').textContent=`${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
+  dlg.close();layout();draw();
+});
 window.addEventListener('resize',resize);
 resize();renderCatalog();
 </script>
