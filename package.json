@@ -1,0 +1,15 @@
+{
+  "name": "eveneedle",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "description": "以安娜堡为原点，把历史事件同时放进一张三维圆柱坐标图。",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "pretest": "node scripts/build.mjs",
+    "test": "node --test tests/model.test.mjs",
+    "pretest:browser": "node scripts/build.mjs",
+    "test:browser": "node tests/browser.test.mjs",
+    "start": "python3 -m http.server 4361 --bind 127.0.0.1"
+  }
+}

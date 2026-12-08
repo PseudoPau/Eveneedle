@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='white' stroke='%23c73264' stroke-width='2'/%3E%3Cpath d='M16 3v26M3 16h26' stroke='%23c73264' stroke-width='1'/%3E%3C/svg%3E"><meta name="description" content="Eveneedle：以安娜堡为原点，把从宇宙大爆炸到 2026 年的事件同时放进一张三维图。半径是地表距离，角度是方位，高度是时间。"><title>Eveneedle · 以此刻为原点</title><style>:root{color-scheme:light;--ink:#24364e;--sub:#6e7c8d;--line:#dae0e7;--accent:#c73264}*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:14px/1.6 Arial,'PingFang SC','Microsoft YaHei',sans-serif}button,input{font:inherit;color:inherit}button{background:#fff;border:1px solid var(--line);padding:7px 12px;cursor:pointer}button:hover{border-color:var(--accent);color:var(--accent)}button:focus-visible,a:focus-visible,svg:focus-visible{outline:2px solid var(--accent);outline-offset:3px}a{color:inherit;text-underline-offset:4px}header{display:flex;justify-content:space-between;align-items:center;padding:22px 30px 16px;gap:20px;border-bottom:1px solid var(--line)}h1{font-size:20px;letter-spacing:2px;margin:0;font-weight:500;line-height:1.5}h1 span{font-size:17px;letter-spacing:0;margin-left:22px}header p{margin:3px 0 0;font-size:12px;color:var(--sub);letter-spacing:1px}.origin{display:flex;flex-direction:column;text-align:right;align-items:flex-end;font-size:12px}.origin button{border:0;padding:0;letter-spacing:.4px}.origin span{color:var(--sub)}main{position:relative}.drawing-scroll{width:100%;overflow:auto;overscroll-behavior:contain}#drawing{display:block;min-width:1100px;width:100%;height:max(920px,calc(100vh - 195px));touch-action:none;user-select:none;cursor:grab}#drawing.dragging{cursor:grabbing}#drawing .event-label,#drawing .geo-pin,#drawing .time-pin{cursor:pointer}#drawing .event-label:focus{outline:none}#drawing .event-label:focus rect{stroke:var(--accent);stroke-width:1}#drawing .event-label:hover text:first-of-type{fill:var(--accent)}.drawing-tools{display:flex;justify-content:flex-end;align-items:center;gap:9px;padding:12px 30px;border-top:1px solid var(--line);font-size:12px}.drawing-tools>span:first-child{margin-right:auto}.drawing-tools>span:nth-child(2){color:var(--sub);margin-right:15px}.drawing-tools button{font-size:12px;padding:5px 12px}footer{display:flex;justify-content:space-between;align-items:center;gap:20px;padding:14px 30px;border-top:1px solid var(--line);font-size:11px;color:var(--sub)}footer>div{display:flex;gap:18px;flex-wrap:wrap}.legend-item:before{content:'●';color:var(--color);margin-right:5px}aside{position:absolute;right:26px;top:25px;z-index:3;width:330px;padding:23px;background:#fff;border:1px solid #bac5d2;box-shadow:0 8px 35px #23364b12}aside h2,dialog h2{font-size:23px;line-height:1.35;font-weight:500;margin:8px 0 15px}aside p{font-size:13px}aside .meta,.meta{font-size:11px;color:var(--sub)}.close{float:right;border:0;font-size:23px;padding:0 0 0 12px;line-height:1}dl{border-top:1px solid var(--line);font-size:12px}dl>div{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding:7px 0}dd{margin:0;text-align:right}aside a{font-size:12px}form{display:grid;gap:15px}form label{font-size:12px}form input{display:block;width:100%;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:#fff;border-radius:0}dialog{max-width:760px;width:90%;max-height:85vh;padding:30px;border:1px solid #a9b6c7;color:var(--ink);background:#fff}dialog::backdrop{background:#26364d35}dialog p{font-size:14px}#source-list{margin-top:25px}#source-list>div{border-top:1px solid var(--line);padding:13px 0;font-size:13px}#source-list strong{font-weight:500}#source-list small{display:block;font-size:11px;color:var(--sub)}#source-list a{font-size:12px}button:disabled{opacity:.5}.mobile-only{display:none}noscript{display:block;padding:30px}@media(max-width:700px){.mobile-only{display:inline-block}header{padding:16px 17px;align-items:flex-start}h1{font-size:15px}h1 span{display:block;font-size:17px;margin:0;letter-spacing:0}header p{font-size:10px;letter-spacing:0}.origin{font-size:10px;max-width:135px}.origin button{font-size:10px;white-space:normal;line-height:1.35;text-align:right}#drawing{height:1000px}.drawing-tools{padding:12px 17px;flex-wrap:wrap;justify-content:flex-start}.drawing-tools>span:nth-child(2){order:3;width:100%;font-size:11px}.drawing-tools button{padding:5px 9px}.drawing-tools>span:first-child{width:100%;margin-bottom:2px}footer{padding:14px 17px;flex-direction:column;align-items:flex-start;gap:9px}footer>div{gap:8px 15px}aside{position:fixed;top:auto;bottom:15px;right:15px;left:15px;width:auto;max-height:70vh;overflow:auto}dialog{padding:23px}.drawing-scroll:before{content:'用 ← → 横向查看整张图；点选标签查看来源。';position:sticky;left:0;z-index:2;display:block;width:max-content;padding:9px 17px;font-size:11px;color:var(--sub);background:#fff;border-bottom:1px solid var(--line)}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
+</style></head><body>
+<header><div><h1>EVENEEDLE<span>以此刻为原点</span></h1><p>r 距离　θ 方位　t 时间高度</p></div><div class="origin"><button id="origin-open" aria-expanded="false">ANN ARBOR · 42.28°N / 83.74°W</button><span id="origin-date">2026-12-08</span></div></header>
+<main><div class="drawing-scroll"><svg id="drawing" role="group" tabindex="0" aria-label="全部历史事件同时呈现的三维圆柱坐标图。半径为距离，角度为方位，高度为时间；拖动旋转，滚轮缩放，方向键观察。逐个标签可用键盘选取。"></svg></div>
+<div class="drawing-tools"><span id="event-count"></span><span>拖动旋转 · 滚轮缩放 · Shift 拖动平移</span><button id="scroll-left" class="mobile-only" aria-label="向左查看图表">←</button><button id="scroll-right" class="mobile-only" aria-label="向右查看图表">→</button><button id="reset">复位</button><button id="svg-export">SVG</button><button id="png-export">PNG</button><button id="sources-open">数据与来源</button></div>
+<aside id="detail" hidden><button class="close" id="detail-close" aria-label="关闭事件说明">×</button><p class="meta" id="detail-date"></p><h2 id="detail-title"></h2><p id="detail-note"></p><dl id="detail-values"></dl><p class="meta" id="detail-precision"></p><a id="detail-source" target="_blank" rel="noopener noreferrer"></a></aside>
+<aside id="origin-panel" hidden><button class="close" id="origin-close" aria-label="关闭原点设置">×</button><h2>观察原点</h2><form id="origin-form"><label>名称<input name="name" value="Ann Arbor" maxlength="60" required></label><label>纬度（北＋）<input name="lat" value="42.28" type="number" min="-90" max="90" step="any" required></label><label>经度（东＋）<input name="lon" value="-83.74" type="number" min="-180" max="180" step="any" required></label><label>观察日期<input name="date" value="2026-12-08" type="date" min="1900-01-01" max="2026-12-08" required></label><button type="submit">重算全部方位、距离与时间</button><button id="origin-reset" type="button">恢复安娜堡</button></form><p class="meta">坐标由作者提供，为约略坐标。日期默认 2026-12-08；改早后，该日之后的事件不再绘入，之前的事件全部保留。</p></aside>
+<dialog id="sources"><button class="close" id="sources-close" aria-label="关闭来源说明">×</button><h2>一张图，全部事件。</h2><p>半径与地表大圆距离成正比，角度为从正北顺时针计量的初始方位角。高度按 log(1 + 距今年数) 连续映射，没有年代分段；默认观察日期下没有事件过滤。</p><p>◇ 事件仅定位时间。宇宙大爆炸没有单一发生地点；全球过程、跨地域协作或地外事件也不编造地球坐标。菱形落在时间轴上只是时间注册，不表示距离为零。</p><p>地理坐标是今日遗址、城市或机构的近似参考点，不还原板块漂移；声明、发射、发现与事件本身的地点在逐项说明中区分。标签引线为避让排版，不改变图钉坐标。</p><p>这是可扩充的跨时代里程碑选集，非穷尽历史或重要性排名。默认日期下所有收录对象同时呈现；改早观察日期时，该日之后的事件不绘入。深时与史前年代保留近似和不确定性。资料核验截止 2026-12-08。</p><a id="data-export" href="./events.json" download="eveneedle-events.json">下载全部事件与来源 JSON</a><div id="source-list"></div></dialog>
+</main><footer><div><span class="legend-item" style="--color:#7954a0">宇宙</span><span class="legend-item" style="--color:#3b7869">地球与生命</span><span class="legend-item" style="--color:#225b91">聚落与文化</span><span class="legend-item" style="--color:#b83c61">社会历史</span><span class="legend-item" style="--color:#c45524">科学技术</span><span>◇ 只有时间坐标</span></div><span id="status" role="status">高度为连续对数时间 · 原点与日期可调整</span></footer>
+<noscript>交互需要 JavaScript。<a href="./eveneedle.svg">查看完整矢量图</a>。</noscript><script type="module">// Curated v1 / 2026-12-08. Facts are paraphrased; no third-party artwork is copied.
+// Geographic pins use approximate, present-day site/city reference points, never ancient plate positions.
+// A year-only record means a year, not an invented January 1. Negative years use astronomical numbering.
+const categories = {
+  cosmos: {name:'宇宙', color:'#7954a0'},
+  earth: {name:'地球与生命', color:'#3b7869'},
+  culture: {name:'聚落与文化', color:'#225b91'},
+  history: {name:'社会与历史', color:'#b83c61'},
+  science: {name:'科学与技术', color:'#c45524'},
+  personal: {name:'我的事件', color:'#272923'},
+};
+const record = (id,title,time,category,place,point,note,source,authority,precision='年；地点为近似参考点') =>
+  ({id,title,...time,category,place,point:point ? {lat:point[0],lon:point[1]} : null,note,source,authority,precision});
+const nasa='https://science.nasa.gov/universe/overview/';
+const geo='https://stratigraphy.org/chart/';
+const events = [
+  record('big-bang','宇宙大爆炸',{age:13.8e9},'cosmos','宇宙整体',null,'宇宙早期热密状态与膨胀的起点。它不是从某个地理地点向外爆炸；本图只给出时间环。',nasa,'NASA Science','约 138 亿年前；无单一空间地点'),
+  record('recombination','原子形成，宇宙变透明',{age:13.8e9-380000},'cosmos','宇宙整体',null,'大爆炸后约 38 万年，电子与原子核结合，光得以自由传播。与大爆炸的时间环在全跨度下几乎重合。',nasa,'NASA Science','大爆炸后约 38 万年；估计值'),
+  record('first-stars','第一代恒星形成',{age:13.6e9},'cosmos','早期宇宙',null,'约在大爆炸后两亿年，第一代恒星点亮宇宙。不是一颗已知恒星的精确诞生坐标。','https://science.nasa.gov/universe/graphics/?ft=Universe','NASA Science','约 136 亿年前；阶段性过程'),
+  record('solar-system','太阳系形成',{age:4.6e9},'cosmos','太阳系',null,'星际气体与尘埃云坍缩，形成太阳及行星系统。今天的地表方位不适用于这段形成过程。','https://science.nasa.gov/solar-system/solar-system-facts/','NASA Science','约 46 亿年前；无地表参考点'),
+  record('earth-forms','地球形成',{age:4.5e9},'earth','原始地球',null,'物质在引力作用下聚集成地球。保留为全球过程，不把它固定到今天的某座城市。','https://science.nasa.gov/earth/facts/','NASA Science','约 45 亿年前；全球过程'),
+  record('early-life','早期生命的化石证据',{age:3.5e9},'earth','早期地球',null,'约 35 亿年前已有生命的化石证据。这是证据年代的保守参照，不等于生命起源的精确时刻，也不指定唯一起源地。','https://science.nasa.gov/astrobiology/learning-resources/alp/sources-of-lifes-building-blocks/','NASA Astrobiology','约 35 亿年前或更早；时间参照'),
+  record('oxygen','大氧化事件',{age:2.4e9},'earth','地球大气与海洋',null,'光合微生物产生的氧开始在大气中大量积累。这是长时间过程，图中年代为约值。','https://science.nasa.gov/blogs/science-news/2026/12/02/signs-of-earths-oxygen-history-in-proteins/','NASA Science','约 24 亿年前；全球过程'),
+  record('cambrian','寒武纪开始',{age:538.8e6},'earth','地球',null,'采用国际地层委员会 2026 年表的寒武纪底界，作为古生代与复杂动物生命演化的时间标志。数值年代会随测年修订。',geo,'International Commission on Stratigraphy','约 5.388 ± 0.006 亿年前；ICS 2026'),
+  record('permian','二叠纪末大灭绝',{age:251.902e6},'earth','全球生态系统',null,'以二叠纪—三叠纪界线为全球性生物大灭绝的时间参照；不将整个生态过程归于一个瞬时点。',geo,'International Commission on Stratigraphy','约 2.51902 ± 0.00024 亿年前；ICS 2026'),
+  record('chicxulub','希克苏鲁伯撞击',{age:66e6},'earth','今墨西哥尤卡坦半岛',[21.4,-89.5],'与白垩纪末大灭绝相关的撞击。这里使用今日陨石坑参考位置，不还原 6600 万年前大陆漂移。','https://www.nps.gov/dino/learn/nature/climatechange.htm','U.S. National Park Service','约 6600 万年前；今日遗址位置'),
+  record('irhoud','杰贝尔伊尔胡德早期智人',{age:315000},'earth','摩洛哥杰贝尔伊尔胡德',[31.85,-8.87],'化石与石器记录早期智人的形态。研究给出的热释光年代约为 31.5 ± 3.4 万年；不将其解释为人类唯一诞生点。','https://doi.org/10.1038/nature22335','Richter et al., Nature (2017)','约 31.5 ± 3.4 万年前；遗址参考点'),
+  record('gobekli','哥贝克力石阵建造期',{year:-9599},'culture','今土耳其 Göbekli Tepe',[37.22,38.92],'狩猎采集群体建造大型石构围合空间。图钉使用约公元前 9600 年作为建造阶段的起点。','https://whc.unesco.org/archive/2018/whc18-42com-inf8B1-en.pdf','UNESCO / ICOMOS','公元前 9600–8200 年；图钉取起点'),
+  record('catalhoyuk','加泰土丘新石器聚落',{year:-7399},'culture','今土耳其 Çatalhöyük',[37.67,32.83],'密集住宅、屋顶通行与艺术遗存记录定居生活。此图使用东丘居住阶段的起点。','https://whc.unesco.org/en/list/1405/','UNESCO World Heritage Centre','公元前 7400–6200 年；图钉取起点'),
+  record('writing','乌鲁克早期文字',{year:-3199},'culture','今伊拉克 Uruk',[31.32,45.64],'用约公元前 3200 年标记美索不达米亚早期楔形文字阶段；不是一次可精确到日的发明。','https://www.loc.gov/exhibitions/treasures-from-the-library-of-congress/about-this-exhibition/guiding-memory/learning-an-ancient-system-of-writing/','Library of Congress','约公元前 3200 年；遗址参考点'),
+  record('giza','吉萨大金字塔建造',{year:-2549},'culture','埃及 Giza',[29.98,31.13],'以胡夫大金字塔约公元前 2550 年的建造年代，标记大型建筑与社会组织。','https://www.neh.gov/sites/default/files/2018-06/harvard_university_digital_giza_a_portal_to_the_pyramids.pdf','Harvard Digital Giza / NEH','约公元前 2550 年'),
+  record('mohenjo','摩亨佐达罗城市遗存',{year:-2499},'culture','今巴基斯坦 Moenjo Daro',[27.33,68.14],'印度河文明城市遗址。图钉取第三千纪中的约公元前 2500 年，表示阶段而非建城的精确年份。','https://whc.unesco.org/en/list/138/','UNESCO World Heritage Centre','公元前第三千纪；图钉为阶段代表年'),
+  record('yinxu','殷墟都城与甲骨文字',{year:-1299},'culture','中国安阳',[36.12,114.31],'晚商都城的宫殿、墓葬与甲骨文字留下了政治、信仰与文字发展的证据。','https://whc.unesco.org/en/list/1114/','UNESCO World Heritage Centre','约公元前 1300–1046 年；图钉取起点'),
+  record('qin','秦统一六国',{year:-220},'history','中国咸阳',[34.33,108.71],'公元前 221 年，秦建立统一帝国。地点采用都城区域近似参考点，不表示所有征服发生在此。','https://asia.si.edu/education/educator-resources/teaching-china-with-the-smithsonian/interactives/timelines/timeline-of-chinese-history-art-and-culture/','Smithsonian National Museum of Asian Art','公元前 221 年；都城参考点'),
+  record('teotihuacan','特奥蒂瓦坎城市发展',{year:100},'culture','今墨西哥 Teotihuacan',[19.69,-98.84],'以公元 1–7 世纪城市发展的阶段为参照。图钉取 100 年，不代表单一建城日。','https://whc.unesco.org/en/list/414/','UNESCO World Heritage Centre','公元 1–7 世纪；阶段代表年'),
+  record('diamond','《金刚经》印本纪年',{date:'0868-05-11'},'culture','中国敦煌莫高窟',[40.04,94.81],'存世有明确纪年的印本。坐标使用出土地莫高窟，不声称印刷地点已知。','https://idp.bl.uk/wp-content/uploads/2025/01/BL.SR_.Large_.Print_.Guide_.V3.pdf','British Library / IDP','868-05-11；出土地，不是已知印刷地'),
+  record('angkor','吴哥都城群发展',{year:900},'culture','柬埔寨 Angkor',[13.43,103.87],'以公元 9–15 世纪都城群阶段为参照，取 900 年代表其早期发展。','https://whc.unesco.org/en/list/668/','UNESCO World Heritage Centre','9–15 世纪；阶段代表年'),
+  record('zimbabwe','大津巴布韦城市发展',{year:1100},'culture','今津巴布韦 Great Zimbabwe',[-20.27,30.93],'石构遗址记录公元 11–15 世纪绍纳文明及区域贸易联系。','https://whc.unesco.org/en/list/364/','UNESCO World Heritage Centre','11–15 世纪；阶段代表年'),
+  record('gutenberg','古腾堡《圣经》印行',{year:1455},'science','德国 Mainz',[50.00,8.27],'欧洲早期大开本活字印刷书的代表。印行年代为 1454/1455 年，不把它称为世界最早印刷书。','https://guides.loc.gov/gutenberg','Library of Congress','1454/1455 年；图钉取 1455 年'),
+  record('principia','《自然哲学的数学原理》出版',{year:1687},'science','英国 London',[51.51,-0.10],'牛顿的《原理》在伦敦出版。坐标取城市参考点，不表示作者当时所在地。','https://www.gla.ac.uk/myglasgow/archivespecialcollections/digitisedcollections/revolutionsinastronomy/sirisaacnewtonprincipia/','University of Glasgow Archives','1687 年；出版城市参考点'),
+  record('us-declaration','美国《独立宣言》通过',{date:'1776-07-04'},'history','美国 Philadelphia',[39.95,-75.15],'大陆会议通过《独立宣言》。采用费城独立厅区域参考点；通过与后续签署不是同一天。','https://www.archives.gov/historical-docs/declaration','U.S. National Archives','1776-07-04；通过日期'),
+  record('bastille','巴士底狱被攻占',{date:'1789-07-14'},'history','法国 Paris',[48.85,2.37],'以巴士底狱事件作为法国大革命中的具体地点与时刻，不把整场革命压成一个发生点。','https://www.elysee.fr/en/french-presidency/bastille-day-14-july','Élysée','1789-07-14；具体事件参考点'),
+  record('first-flight','莱特兄弟动力飞行',{date:'1903-12-17'},'science','美国 Kill Devil Hills',[36.02,-75.67],'有动力、可控制的重于空气飞行器成功飞行。采用首次飞行场地参考点。','https://www.nps.gov/articles/wrightflyer.htm','U.S. National Park Service','1903-12-17；场地参考点'),
+  record('un-charter','《联合国宪章》签署',{date:'1945-06-26'},'history','美国 San Francisco',[37.78,-122.42],'宪章在旧金山签署；生效日期为同年 10 月 24 日。图中钉住的是签署事件。','https://www.un.org/en/about-us/history-of-the-un/san-francisco-conference','United Nations','1945-06-26；签署地点参考点'),
+  record('hiroshima','广岛原子弹爆炸',{date:'1945-08-06'},'history','日本 Hiroshima',[34.39,132.45],'原子弹在广岛市中心上空爆炸。高度轴仍表示离观察原点的地表距离，不表示爆炸高度。','https://www.city.hiroshima.lg.jp/english/overview/1029882/1009928.html','City of Hiroshima','1945-08-06；市中心近似参考点'),
+  record('india','印度独立',{date:'1947-08-15'},'history','印度 Delhi',[28.61,77.21],'标记独立日期，采用首都参考点；独立与分治涉及广泛地域，不能还原为一个城市内的事件。','https://www.india.gov.in/explore-india/facts-of-india/independence-day','National Portal of India','1947-08-15；首都代表点'),
+  record('transistor','点接触晶体管发明',{year:1947},'science','美国 Murray Hill',[40.68,-74.40],'贝尔实验室的半导体器件研究催生晶体管。图钉采用实验室区域参考点及年份。','https://www.computerhistory.org/siliconengine/invention-of-the-point-contact-transistor/','Computer History Museum','1947 年；实验室区域参考点'),
+  record('prc','中华人民共和国成立典礼',{date:'1949-10-01'},'history','中国 Beijing',[39.91,116.40],'天安门广场举行中央人民政府成立典礼。选取可定位的典礼，不把全国历史归于单点。','https://www.mod.gov.cn/gfbw/qwfb/4851535.html','中华人民共和国国防部 / 中央党史和文献研究院','1949-10-01；典礼地点参考点'),
+  record('sputnik','斯普特尼克 1 号发射',{date:'1957-10-04'},'science','今哈萨克斯坦 Baikonur',[45.92,63.34],'首颗人造地球卫星发射。这里标注地面发射场，不是运行中的卫星位置。','https://www.nasa.gov/history/dawn-of-the-space-age/','NASA History','1957-10-04；发射场参考点'),
+  record('gagarin','加加林进入太空',{date:'1961-04-12'},'science','今哈萨克斯坦 Baikonur',[45.92,63.34],'首次载人轨道飞行；图钉以东方一号发射场为地理参照。','https://science.nasa.gov/resource/yuri-gagarin-first-human-in-space/','NASA Science','1961-04-12；发射场参考点'),
+  record('apollo-launch','阿波罗 11 号发射',{date:'1969-07-16'},'science','美国 Kennedy Space Center',[28.61,-80.60],'人类首次登月任务从地球出发。图钉标注地面发射，不把月球坐标混入地表大圆距离。','https://www.nasa.gov/missions/apollo/apollo-11-mission-overview/','NASA','1969-07-16；发射场参考点'),
+  record('moon-landing','人类首次登月',{date:'1969-07-20'},'science','月球静海',null,'阿波罗 11 号在月球着陆。月面位置不能与地球经纬度直接计算大圆距离，所以保留为仅时间定位。','https://www.nasa.gov/specials/apollo50th/missions.html','NASA','1969-07-20；地外事件，地表方位不适用'),
+  record('web','万维网方案提出',{year:1989},'science','CERN，日内瓦地区',[46.23,6.05],'Tim Berners-Lee 在 CERN 提出万维网构想。与 1993 年软件开放形成同地不同时间的轨迹。','https://home.cern/science/computing/the-birth-of-the-web/','CERN','1989 年；机构参考点'),
+  record('berlin','柏林墙边境开放',{date:'1989-11-09'},'history','德国 Berlin',[52.55,13.40],'以博恩霍尔默大街边境通道为参考点，标记当夜边境开放。','https://www.berlin.de/landesdenkmalamt/denkmale/highlight-berliner-mauer/mauer-denkmale/bornholmer-strasse-649637.en.php','Berlin State Monuments Office','1989-11-09；通道近似参考点'),
+  record('web-open','万维网软件进入公共领域',{date:'1993-04-30'},'science','CERN，日内瓦地区',[46.23,6.05],'CERN 将万维网软件置于公共领域，扩大开放使用和传播的条件。','https://home.cern/science/computing/the-birth-of-the-web/','CERN','1993-04-30；机构参考点'),
+  record('hgp','人类基因组计划完成宣布',{date:'2003-04-14'},'science','国际研究联盟',null,'国际联盟宣布完成计划目标。研究由多个国家与机构共同完成，不虚构唯一实验地点。','https://www.genome.gov/11006929/2003-release-international-consortium-completes-hgp','NHGRI / International Human Genome Sequencing Consortium','2003-04-14；跨地域协作'),
+  record('higgs','希格斯相关新粒子结果公布',{date:'2012-07-04'},'science','CERN，日内瓦地区',[46.23,6.05],'ATLAS 与 CMS 公布与希格斯玻色子相符的新粒子结果。图中使用机构参考点。','https://home.cern/cern-experiments-observe-particle-consistent-with-long-sought-higgs-boson/','CERN','2012-07-04；机构参考点'),
+  record('paris','《巴黎协定》通过',{date:'2015-12-12'},'history','法国 Le Bourget',[48.94,2.43],'COP21 通过气候协定。标记谈判通过的会址，而非气候变化的起点。','https://unfccc.int/process-and-meetings/the-paris-agreement','UNFCCC','2015-12-12；COP21 会址近似参考点'),
+  record('covid','WHO 将 COVID-19 定性为大流行',{date:'2020-03-11'},'history','瑞士 Geneva',[46.23,6.13],'图钉对应 WHO 的公开声明；日内瓦是发布机构所在地，不是病毒起源地。','https://www.who.int/news-room/speeches/item/who-director-general-s-opening-remarks-at-the-media-briefing-on-covid-19---11-march-2020','World Health Organization','2020-03-11；声明发布机构参考点'),
+  record('artemis-ii','Artemis II 载人绕月任务发射',{date:'2026-04-01'},'science','美国 Kennedy Space Center',[28.63,-80.62],'依据 NASA 2026 年任务报道收录此次发射；图钉使用肯尼迪航天中心发射场参考点。','https://www.nasa.gov/news-release/liftoff-nasa-launches-astronauts-on-historic-artemis-moon-mission/','NASA','2026-04-01；发射场近似参考点'),
+  record('watt','瓦特分离式冷凝器专利',{date:'1769-01-05'},'science','英国；未指定单一参考点',null,'蒸汽机改良的一项关键专利。没有把专利授予、发明过程与后来工业应用混成一个地点。','https://blog.sciencemuseum.org.uk/james-watt-and-the-separate-condenser/','Science Museum','1769-01-05；仅时间定位'),
+  record('darwin','《物种起源》出版',{date:'1859-11-24'},'science','英国 London',[51.51,-0.14],'达尔文《物种起源》第一版出版。坐标采用出版城市近似参考点，而非物种演化发生地点。','https://www.darwinproject.ac.uk/letters/darwins-letters-timeline.html','Darwin Correspondence Project / University of Cambridge','1859-11-24；出版城市参考点'),
+  record('wwii','德国入侵波兰',{date:'1939-09-01'},'history','波兰；多地点进攻',null,'标记第二次世界大战在欧洲爆发的时间。进攻发生于多处，不指定虚假的唯一起点。','https://encyclopedia.ushmm.org/content/en/article/invasion-of-poland-fall-1939','United States Holocaust Memorial Museum','1939-09-01；多地点事件'),
+  record('udhr','《世界人权宣言》通过',{date:'1948-12-10'},'history','法国 Paris',[48.86,2.29],'联合国大会在巴黎通过《世界人权宣言》。图钉采用巴黎夏乐宫地区近似参考点。','https://www.un.org/en/about-us/universal-declaration-of-human-rights/','United Nations','1948-12-10；会议地区参考点'),
+  record('cmb-discovery','宇宙微波背景观测记录',{year:1964},'science','美国 Holmdel',[40.39,-74.19],'Penzias 与 Wilson 的天线观测记录后来被识别为宇宙微波背景证据。这里是观测地，区别于早期宇宙的再结合过程。','https://www.loc.gov/item/mss85338dig/','Library of Congress / Arno A. Penzias Papers','1964 年；观测设施近似参考点'),
+  record('smallpox','全球消灭天花宣告',{date:'1980-05-08'},'history','瑞士 Geneva',[46.23,6.13],'世界卫生大会宣布全球消灭天花。图钉对应宣告机构所在地，不代表全球防疫工作只发生在日内瓦。','https://www.who.int/publications/i/item/WHA33-3','World Health Assembly / WHO','1980-05-08；宣告机构参考点'),
+  record('ligo','引力波首次直接探测',{date:'2015-09-14'},'science','美国 LIGO Hanford',[46.45,-119.41],'Hanford 与 Livingston 两站探测到 GW150914。此图钉取 Hanford 测站作为参考；时间是信号到达地球之日，不是远方黑洞合并的发生时刻。','https://www.ligo.caltech.edu/page/press-release-gw150914','LIGO / Caltech / MIT','2015-09-14；双站观测，图钉取 Hanford 站'),
+];
+
+// Cylindrical event coordinates. This is a situated diagram, not physical spacetime.
+const EARTH_RADIUS_KM = 6371.0088;
+const MAX_DISTANCE_KM = Math.PI * EARTH_RADIUS_KM;
+const EDITION_DATE = '2026-12-08';
+const DEFAULT_ORIGIN = Object.freeze({ lat: 42.28, lon: -83.74, date: EDITION_DATE, name: 'Ann Arbor' });
+const rad = n => n * Math.PI / 180;
+const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+function validOrigin(o) {
+  return o && typeof o.name === 'string' && o.name.trim().length > 0 && o.name.length <= 60 && Number.isFinite(o.lat) && Math.abs(o.lat) <= 90 && Number.isFinite(o.lon) && Math.abs(o.lon) <= 180 && /^\d{4}-\d{2}-\d{2}$/.test(o.date) && !Number.isNaN(Date.parse(o.date)) && new Date(o.date).toISOString().slice(0,10) === o.date && o.date <= EDITION_DATE && o.date >= '1900-01-01';
+}
+function yearAt(date) {
+  const d = new Date(date + 'T00:00:00Z'), y = d.getUTCFullYear();
+  return y + (d - Date.UTC(y, 0, 1)) / (Date.UTC(y + 1, 0, 1) - Date.UTC(y, 0, 1));
+}
+function lookback(event, date) {
+  // Geological ages are measured from the edition's 2026 reference year; BP has a separate 1950 datum.
+  if (event.age != null) return event.age + yearAt(date) - yearAt(EDITION_DATE);
+  if (event.date) return yearAt(date) - yearAt(event.date);
+  return yearAt(date) - event.year;
+}
+function geography(origin, point) {
+  const a = rad(origin.lat), b = rad(point.lat), dl = rad(point.lon - origin.lon);
+  const h = Math.sin((b - a) / 2) ** 2 + Math.cos(a) * Math.cos(b) * Math.sin(dl / 2) ** 2;
+  const distance = 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(clamp(h, 0, 1)));
+  // At a coincident/antipodal point the initial bearing is undefined.
+  const bearing = distance < 1e-8 || Math.abs(distance - MAX_DISTANCE_KM) < 1e-5 ? null :
+    (Math.atan2(Math.sin(dl) * Math.cos(b), Math.cos(a) * Math.sin(b) - Math.sin(a) * Math.cos(b) * Math.cos(dl)) * 180 / Math.PI + 360) % 360;
+  return { distance, bearing };
+}
+const MAX_AGE = 13.8e9;
+const WORLD_RADIUS = 340;
+const WORLD_HEIGHT = 760;
+function timeHeight(age) { return WORLD_HEIGHT * Math.log1p(Math.max(0,age)) / Math.log1p(MAX_AGE); }
+function distanceRadius(distance) { return WORLD_RADIUS * distance / MAX_DISTANCE_KM; }
+function coordinates(event, origin=DEFAULT_ORIGIN) {
+  const age=lookback(event,origin.date),height=timeHeight(age),future=age<0;
+  // An unknown/non-terrestrial location has a time registration, never a fake (r=0,theta=0) pin.
+  if(!event.point)return {age,height,future,located:false,position:null};
+  const {distance,bearing}=geography(origin,event.point),r=distanceRadius(distance),theta=rad(bearing??0);
+  return {age,height,future,r,distance,bearing,located:true,position:[r*Math.sin(theta),r*Math.cos(theta),height]};
+}
+function project([x,y,z],view,width=1440,height=1000) {
+  const c=Math.cos(view.yaw),s=Math.sin(view.yaw),xx=x*c-y*s,yy=x*s+y*c;
+  const k=Math.min((width-520)/760,(height-150)/900)*view.zoom;
+  return [width/2+xx*k+(view.panX||0),height*.84+(yy*Math.sin(view.pitch)-z*Math.cos(view.pitch))*k+(view.panY||0),yy*Math.cos(view.pitch)+z*Math.sin(view.pitch)];
+}
+function ageLabel(n) {
+  if (n >= 1e8) return `${+(n / 1e8).toFixed(2)} 亿年`;
+  if (n >= 1e4) return `${+(n / 1e4).toFixed(2)} 万年`;
+  if (n < 1) return `${Math.max(0, Math.round(n * 365.2425))} 天`;
+  return `${n >= 1000 ? Math.round(n).toLocaleString('zh-CN') : +n.toFixed(1)} 年`;
+}
+function eventYear(e) {
+  if (e.date) return e.date;
+  if (e.year != null) return e.year < 1 ? `公元前 ${1 - e.year} 年` : `${e.year} 年`;
+  return `约 ${ageLabel(e.age)}前`;
+}
+const escapeXML = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+function validatePin(e) {
+  if (!e || typeof e !== 'object' || typeof e.title !== 'string' || !e.title.trim() || e.title.length > 120) throw Error('事件名称需要 1–120 个字符。');
+  if (!Number.isInteger(e.year) || e.year > 2026 || e.year < -13.8e9) throw Error('年份应为宇宙起点至 2026 年间的整数。');
+  if (e.point && (!Number.isFinite(e.point.lat) || Math.abs(e.point.lat) > 90 || !Number.isFinite(e.point.lon) || Math.abs(e.point.lon) > 180)) throw Error('经纬度超出有效范围。');
+  if (typeof e.note !== 'string' || e.note.length > 2000) throw Error('说明不得超过 2000 个字符。');
+  if (e.source && (typeof e.source !== 'string' || !/^https:\/\//.test(e.source) || e.source.length>2000)) throw Error('来源链接需为 https:// 链接。');
+  if(e.source){try{if(new URL(e.source).protocol!=='https:')throw Error();}catch{throw Error('来源链接无效。');}}
+  return { id: 'local-' + String(e.id || '').replace(/^local-/, '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0,64), title: e.title.trim(), year: e.year, category: 'personal', note: e.note, place: String(e.place || '自定义地点').slice(0,120), point: e.point ? {lat:e.point.lat,lon:e.point.lon} : null, source: e.source || '', authority: '本机添加 · 未经编辑核验', precision: '用户自定义年份与参考点', local: true };
+}
+
+const n=x=>+x.toFixed(2);
+function drawScene(data,origin,view,{width=1440,height=1000,selected=null}={}){
+  const P=v=>project(v,view,width,height),xy=v=>P(v).slice(0,2).map(n).join(',');
+  const line=(a,b,color='#b8bec6',dash='',weight=1)=>`<path d="M${xy(a)}L${xy(b)}" fill="none" stroke="${color}" stroke-width="${weight}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+  const text=(x,y,s,size=12,color='#596273',anchor='start')=>`<text x="${n(x)}" y="${n(y)}" font-size="${size}" fill="${color}" text-anchor="${anchor}">${escapeXML(s)}</text>`;
+  const at=(v,s,size,color,anchor)=>{const [x,y]=P(v);return text(x,y,s,size,color,anchor);};
+  const circle=(r,z,color='#dce0e5',dash='',weight=1)=>`<polyline points="${Array.from({length:97},(_,i)=>xy([r*Math.sin(i*Math.PI/48),r*Math.cos(i*Math.PI/48),z])).join(' ')}" fill="none" stroke="${color}" stroke-width="${weight}" ${dash?`stroke-dasharray="${dash}"`:''}/>`;
+  const all=data.map(e=>({e,...coordinates(e,origin)}));
+  const mapped=all.filter(d=>!d.future),hidden=all.length-mapped.length;
+  let svg=`<g stroke-linecap="round" stroke-linejoin="round">`;
+  // A single distance plane. Time never changes the radial distance or the geographic bearing.
+  for(const d of [5000,10000,15000,20000])svg+=circle(distanceRadius(d),0,d===20000?'#9aa5b3':'#d4dbe2');
+  for(let angle=0;angle<360;angle+=30){const a=angle*Math.PI/180;svg+=line([0,0,0],[WORLD_RADIUS*Math.sin(a),WORLD_RADIUS*Math.cos(a),0],angle%90?'#e3e6ea':'#bac3ce');}
+  for(const d of [5000,10000,15000,20000]){const a=235*Math.PI/180,r=distanceRadius(d);svg+=at([r*Math.sin(a),r*Math.cos(a),0],(d/1000)+'k km',11,'#697789','end');}
+  for(const [a,t] of [[0,'N / 北'],[90,'E / 东'],[180,'S / 南'],[270,'W / 西']]){const q=a*Math.PI/180;svg+=at([(WORLD_RADIUS+32)*Math.sin(q),(WORLD_RADIUS+32)*Math.cos(q),0],t,12,'#536278','middle');}
+  svg+=line([0,0,0],[0,0,WORLD_HEIGHT+24],'#cf2765','',1.7);
+  for(const age of [1,10,100,1000,1e4,1e5,1e6,1e7,1e8,1e9,13.8e9]){const z=timeHeight(age),[x,y]=P([0,0,z]),label=ageLabel(age);svg+=`<path d="M${n(x-3)},${n(y)}h6" stroke="#cf2765"/>`+`<rect x="${n(x+5)}" y="${n(y-9)}" width="${n(label.length*7.2+7)}" height="13" fill="#fff" opacity=".86"/>`+text(x+8,y+4,label,11,'#b53163');}
+  const [ax,ay]=P([0,0,WORLD_HEIGHT+47]);svg+=text(ax,ay,'t / 距今时间 ↑',13,'#b53163','middle');
+  const [ox,oy]=P([0,0,0]);svg+=`<circle cx="${n(ox)}" cy="${n(oy)}" r="5" fill="#cf2765"/>`+text(ox,oy+23,'此地 · 此刻',12,'#b53163','middle');
+  const sorted=mapped.filter(d=>d.located).sort((a,b)=>P(a.position)[2]-P(b.position)[2]);
+  // Stems are actual same-place histories; they are not random trails or an autonomous animation.
+  for(const d of sorted){const v=d.position,base=[v[0],v[1],0],c=categories[d.e.category].color,active=d.e.id===selected;
+    svg+=line(base,v,c,active?'':'2 4',active?1.8:.65);
+    if(active){svg+=line([0,0,0],base,c,'',1.7)+circle(d.r,0,c,'4 4');svg+=line([0,0,d.height],v,c,'3 4',.8);}
+    const [x,y]=P(v);svg+=`<g class="geo-pin" data-event="${escapeXML(d.e.id)}" data-located="true"><title>${escapeXML(d.e.title+' · '+eventYear(d.e))}</title><circle cx="${n(x)}" cy="${n(y)}" r="14" fill="transparent"/><circle class="point" cx="${n(x)}" cy="${n(y)}" r="${active?6:3.5}" fill="${active?'#fff':c}" stroke="${c}" stroke-width="${active?2.5:1}"/></g>`;
+  }
+  // Hollow time registrations are annotations on the time axis, NOT zero-distance geographical pins.
+  for(const d of mapped.filter(d=>!d.located)){const [x,y]=P([0,0,d.height]),c=categories[d.e.category].color;svg+=`<g class="time-pin" data-event="${escapeXML(d.e.id)}" data-located="false"><title>${escapeXML(d.e.title+' · 仅时间定位')}</title><path d="M${n(x-4)},${n(y)}l4,-4 4,4 -4,4Z" fill="white" stroke="${c}" stroke-width="${d.e.id===selected?2.5:1.3}"/></g>`;}
+  // All labels stay on the same drawing. Leader lines fan out coincident time registrations.
+  const anchors=mapped.map(d=>{const [x,y]=P(d.position||[0,0,d.height]);return {...d,x,y};});
+  const byX=[...anchors].sort((a,b)=>a.x-b.x),half=Math.ceil(byX.length/2);
+  const groups=[byX.slice(0,half),byX.slice(half)];
+  for(let side=0;side<2;side++){
+    const group=groups[side].sort((a,b)=>a.y-b.y),top=76,bottom=height-85,gap=Math.min(28,(bottom-top)/Math.max(1,group.length));
+    let positions=group.map((d,i)=>Math.max(top+i*gap,Math.min(bottom-(group.length-i-1)*gap,d.y)));
+    for(let i=1;i<positions.length;i++)positions[i]=Math.max(positions[i],positions[i-1]+gap);
+    for(let i=positions.length-2;i>=0;i--)positions[i]=Math.min(positions[i],positions[i+1]-gap);
+    for(const [i,d] of group.entries()){
+      const y=positions[i],x=side===0?28:width-270,end=side===0?x+242:x-10,c=categories[d.e.category].color,active=d.e.id===selected;
+      svg+=`<g class="event-label" data-event="${escapeXML(d.e.id)}" role="button" tabindex="0" aria-pressed="${active}" aria-label="${escapeXML(d.e.title+'，'+eventYear(d.e))}"><path class="leader" d="M${n(d.x)},${n(d.y)}L${n(side===0?end+18:end-18)},${n(y-4)}H${n(end)}" fill="none" stroke="${active?c:'#b6bdc7'}" stroke-width="${active?1.5:.65}"/><rect x="${x-5}" y="${n(y-19)}" width="250" height="27" fill="${active?'#f0f4f8':'white'}" fill-opacity=".96"/><text x="${x}" y="${n(y-5)}" font-size="12.5" fill="${active?c:'#263446'}">${d.located?'●':'◇'} ${escapeXML(d.e.title)}</text><text x="${x+13}" y="${n(y+7)}" font-size="10" fill="#7a8492">${escapeXML(eventYear(d.e))}</text></g>`;
+    }
+  }
+  svg+=`</g>`;
+  return {svg,mapped,hidden};
+}
+function exportDrawing(data,origin,view,selected=null){
+  const width=1800,height=1350,{svg,hidden}=drawScene(data,origin,view,{width,height,selected});
+  const shown=data.length-hidden;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1440" viewBox="0 0 1800 1440"><title>Eveneedle · 以此刻为原点</title><desc>一张连续三维圆柱坐标图。半径为地表距离，角度为初始地理方位，高度为距今时间的 log(1+t)。所绘事件同时呈现；菱形仅标时间，不伪造未知空间坐标。</desc><style>text{font-family:Arial,'PingFang SC','Microsoft YaHei',sans-serif}.event-label{cursor:default}</style><rect width="1800" height="1440" fill="white"/><text x="30" y="34" font-size="15" fill="#1a2c43" letter-spacing="2">EVENEEDLE / 以此刻为原点</text><text x="1770" y="34" text-anchor="end" font-size="12" fill="#627084">${escapeXML(origin.name)} · ${origin.lat}°, ${origin.lon}° · ${escapeXML(origin.date)}</text><g transform="translate(0 35)">${svg}</g><path d="M28 1386H1772" stroke="#c6ced7"/><text x="30" y="1410" font-size="12" fill="#536278">r 距离（km，线性） · θ 初始方位（正北顺时针） · t 距今年数（log(1+t)，连续） · ${shown} 个事件同时呈现 · ◇ 仅时间定位${hidden?` · ${hidden} 个在所选日期之后未绘入`:''}</text><text x="30" y="1431" font-size="11" fill="#768294">原创重绘 / 2026-12-08 · 来源及年代精度见逐项元数据 · https://github.com/PseudoPau/Eveneedle</text><metadata>${escapeXML(JSON.stringify({schema:'eveneedle-v1',mapping:{radius:'great-circle distance km',angle:'initial bearing clockwise from north',height:'log1p years before origin'},origin,events:data}))}</metadata></svg>`;
+}
+
+const $=s=>document.querySelector(s),drawing=$('#drawing');
+const initialView=()=>({yaw:-.45,pitch:.38,zoom:1,panX:0,panY:0});
+let origin={...DEFAULT_ORIGIN},view=initialView(),selected=null,width=1440,height=1000;
+try{const saved=JSON.parse(localStorage.getItem('eveneedle-origin-v1')||'null');if(validOrigin(saved))origin=saved;}catch{}
+function render(){
+  width=Math.max(1100,drawing.clientWidth);height=drawing.clientHeight;
+  drawing.setAttribute('viewBox',`0 0 ${width} ${height}`);
+  try{
+    const {svg,hidden}=drawScene(events,origin,view,{width,height,selected});
+    drawing.innerHTML=svg;
+    drawing.dataset.hidden=String(hidden);
+    $('#event-count').textContent=hidden?`${events.length-hidden} / ${events.length} 个事件 · ${hidden} 个在所选日期之后`:`${events.length} 个事件 · 全部同时呈现`;
+  }catch(err){
+    drawing.innerHTML='';
+    $('#event-count').textContent='图形生成失败';
+    $('#status').textContent='图形生成失败：'+err.message;
+    console.error(err);
+  }
+  drawing.dataset.yaw=String(view.yaw);drawing.dataset.pitch=String(view.pitch);drawing.dataset.zoom=String(view.zoom);drawing.dataset.selected=selected||'';
+  $('#origin-open').textContent=`${origin.name.toUpperCase()} · ${Math.abs(origin.lat)}°${origin.lat>=0?'N':'S'} / ${Math.abs(origin.lon)}°${origin.lon>=0?'E':'W'}`;
+  $('#origin-date').textContent=origin.date;
+}
+function select(id,focus=false){
+  const e=events.find(e=>e.id===id);if(!e)return;selected=id;render();const c=coordinates(e,origin);
+  $('#detail-date').textContent=eventYear(e)+' / '+categories[e.category].name;
+  $('#detail-title').textContent=e.title;$('#detail-note').textContent=e.note;$('#detail-precision').textContent=e.precision;
+  const rows=[['t · 距今',ageLabel(c.age)],['r · 地表距离',c.located?'约 '+Math.round(c.distance).toLocaleString('zh-CN')+' km':'不适用'],['θ · 初始方位',c.located?(c.bearing==null?'未定义':c.bearing.toFixed(1)+'°'):'不适用'],['参考地点',e.place]];
+  $('#detail-values').replaceChildren(...rows.map(([key,value])=>{const row=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;dd.textContent=value;row.append(dt,dd);return row;}));
+  const source=$('#detail-source');source.href=e.source;source.textContent=e.authority;
+  $('#detail').hidden=false;$('#origin-panel').hidden=true;
+  if(focus)drawing.querySelector(`.event-label[data-event="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
+}
+function closeDetail(){selected=null;$('#detail').hidden=true;render();}
+$('#detail-close').onclick=closeDetail;
+$('#reset').onclick=()=>{view=initialView();closeDetail();};
+const pointers=new Map();let drag=null,pinchDistance=0,moved=false;
+function separation(){const p=[...pointers.values()];return p.length===2?Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y):0;}
+drawing.onpointerdown=e=>{if(e.button!==0)return;drawing.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1){drag={x:e.clientX,y:e.clientY,...view,pan:e.shiftKey,id:e.target.closest('[data-event]')?.dataset.event};moved=false;}else{pinchDistance=separation();moved=true;}drawing.classList.add('dragging');};
+drawing.onpointermove=e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const next=separation();if(pinchDistance)view.zoom=clamp(view.zoom*next/pinchDistance,.5,2.5);pinchDistance=next;moved=true;render();return;}if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)moved=true;if(moved){if(drag.pan){view.panX=drag.panX+dx;view.panY=drag.panY+dy;}else{view.yaw=drag.yaw+dx*.007;view.pitch=clamp(drag.pitch+dy*.005,-.12,1.4);}render();}};
+function release(e){const click=e.type==='pointerup'&&!moved&&pointers.size===1,id=drag?.id;pointers.delete(e.pointerId);drag=null;pinchDistance=0;if(!pointers.size)drawing.classList.remove('dragging');if(click&&id)select(id);}
+drawing.onpointerup=release;drawing.onpointercancel=release;
+drawing.addEventListener('wheel',e=>{e.preventDefault();view.zoom=clamp(view.zoom*Math.exp(-clamp(e.deltaY,-100,100)*.002),.5,2.5);render();},{passive:false});
+drawing.onkeydown=e=>{
+  const pin=e.target.closest('[data-event]');if(pin&&['Enter',' '].includes(e.key)){e.preventDefault();select(pin.dataset.event,true);return;}
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','0'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft')view.yaw-=.1;if(e.key==='ArrowRight')view.yaw+=.1;if(e.key==='ArrowUp')view.pitch=clamp(view.pitch-.08,-.12,1.4);if(e.key==='ArrowDown')view.pitch=clamp(view.pitch+.08,-.12,1.4);if(e.key==='+'||e.key==='=')view.zoom=clamp(view.zoom*1.15,.5,2.5);if(e.key==='-')view.zoom=clamp(view.zoom/1.15,.5,2.5);if(e.key==='0')view=initialView();render();drawing.focus({preventScroll:true});}
+};
+$('#origin-open').onclick=()=>{const panel=$('#origin-panel');panel.hidden=!panel.hidden;$('#origin-open').setAttribute('aria-expanded',String(!panel.hidden));$('#detail').hidden=true;for(const key of ['name','lat','lon','date'])$('#origin-form').elements[key].value=origin[key];};
+$('#origin-close').onclick=()=>{$('#origin-panel').hidden=true;$('#origin-open').setAttribute('aria-expanded','false');};
+function saveOrigin(){try{localStorage.setItem('eveneedle-origin-v1',JSON.stringify(origin));}catch{$('#status').textContent='浏览器未允许保存原点；本次观察仍可使用。';}}
+function selectedIsFuture(){return selected&&coordinates(events.find(e=>e.id===selected),origin).future;}
+$('#origin-form').onsubmit=e=>{e.preventDefault();const f=e.target.elements,next={name:f.name.value.trim(),lat:Number(f.lat.value),lon:Number(f.lon.value),date:f.date.value};if(!validOrigin(next)){$('#status').textContent='请输入有效的名称、经纬度和 1900-01-01 至 2026-12-08 之间的日期。';return;}origin=next;saveOrigin();if(selectedIsFuture()){selected=null;$('#detail').hidden=true;}render();if(selected)select(selected);};
+$('#origin-reset').onclick=()=>{origin={...DEFAULT_ORIGIN};saveOrigin();render();if(selected)select(selected);for(const key of ['name','lat','lon','date'])$('#origin-form').elements[key].value=origin[key];};
+$('#sources-open').onclick=()=>$('#sources').showModal();$('#sources-close').onclick=()=>$('#sources').close();
+for(const e of [...events].sort((a,b)=>coordinates(b,origin).age-coordinates(a,origin).age)){
+  const row=document.createElement('div'),title=document.createElement('strong'),meta=document.createElement('small'),link=document.createElement('a');title.textContent=e.title+' · '+eventYear(e);meta.textContent=e.precision+' / '+e.place;link.href=e.source;link.textContent=e.authority;link.target='_blank';link.rel='noopener noreferrer';row.append(title,meta,link);$('#source-list').append(row);
+}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);}
+$('#data-export').onclick=e=>{e.preventDefault();download(new Blob([JSON.stringify({schema:'eveneedle-events-v1',origin,events},null,2)],{type:'application/json'}),'eveneedle-events.json');};
+$('#svg-export').onclick=()=>download(new Blob([exportDrawing(events,origin,view,selected)],{type:'image/svg+xml;charset=utf-8'}),'eveneedle.svg');
+$('#png-export').onclick=async()=>{const b=$('#png-export');b.disabled=true;try{await document.fonts.ready;const url=URL.createObjectURL(new Blob([exportDrawing(events,origin,view,selected)],{type:'image/svg+xml;charset=utf-8'}));try{const img=new Image();img.src=url;await img.decode();const c=document.createElement('canvas');c.width=3600;c.height=2880;c.getContext('2d').drawImage(img,0,0,3600,2880);const blob=await new Promise(r=>c.toBlob(r,'image/png'));if(!blob)throw Error('PNG 生成失败');download(blob,'eveneedle.png');}finally{URL.revokeObjectURL(url);}}catch(err){$('#status').textContent=err.message;}finally{b.disabled=false;}};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDetail();$('#origin-panel').hidden=true;$('#origin-open').setAttribute('aria-expanded','false');}});
+const scroller=$('.drawing-scroll');let scrollerTouched=false;
+function centerScroller(){if(scroller.scrollWidth>scroller.clientWidth+2)scroller.scrollLeft=(scroller.scrollWidth-scroller.clientWidth)/2;}
+scroller.addEventListener('pointerdown',()=>{scrollerTouched=true;},{passive:true});
+$('#scroll-left').onclick=()=>{scrollerTouched=true;scroller.scrollBy({left:-scroller.clientWidth*.6,behavior:'smooth'});};
+$('#scroll-right').onclick=()=>{scrollerTouched=true;scroller.scrollBy({left:scroller.clientWidth*.6,behavior:'smooth'});};
+function handleResize(){render();if(innerWidth<=700&&!scrollerTouched)requestAnimationFrame(centerScroller);}
+window.addEventListener('resize',handleResize);render();
+if(innerWidth<=700)requestAnimationFrame(centerScroller);
+// All records stay in the scene on every input. No time ranges, filters, routing, or animation loop.
+</script></body></html>
