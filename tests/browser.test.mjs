@@ -79,8 +79,13 @@ const waitFor = async (expression, timeout = 5000) => {
   }
   throw Error(`timed out waiting for ${expression}`);
 };
+const boxOf = selector => evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+const moveTo = async (selector) => {
+  const box = await boxOf(selector);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: box.x, y: box.y});
+};
 const click = async selector => {
-  const box = await evaluate(`(()=>{const r=document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()`);
+  const box = await boxOf(selector);
   await send('Input.dispatchMouseEvent', {type: 'mousePressed', x: box.x, y: box.y, button: 'left', buttons: 1, clickCount: 1});
   await send('Input.dispatchMouseEvent', {type: 'mouseReleased', x: box.x, y: box.y, button: 'left', buttons: 0, clickCount: 1});
 };
@@ -103,42 +108,56 @@ try {
   await waitFor("document.querySelectorAll('#drawing .event-label').length === 51");
 
   assert.equal(await evaluate("document.querySelectorAll('#drawing .geo-pin, #drawing .time-pin').length"), 51);
-  assert.equal(await evaluate("document.querySelector('#event-count').textContent"), '51 个事件 · 全部同时呈现');
+  assert.equal(await evaluate("document.querySelector('#event-count').textContent"), '51 个事件 · 全部挂在时间轴上');
   assert.equal(await evaluate("document.querySelector('#origin-date').textContent"), '2026-12-08');
-  console.log('PASS initial render: 51 labels, 51 pins, edition date');
+  assert.ok(Number(await evaluate("document.querySelector('#drawing').dataset.yaw")) !== 0);
+  console.log('PASS initial render: 51 labels, 51 pins, slanted spindle and year-zero disk');
 
-  await evaluate("document.querySelector('#origin-open').click()");
-  assert.equal(await evaluate("document.querySelector('#origin-panel').hidden"), false);
-  await evaluate("document.querySelector('#origin-form [name=date]').value='2020-01-01'");
-  await evaluate("document.querySelector('#origin-form').requestSubmit()");
-  await waitFor("document.querySelector('#drawing').dataset.hidden === '2'");
-  assert.ok((await evaluate("document.querySelector('#event-count').textContent")).includes('2 个在所选日期之后'));
-  assert.ok(!(await evaluate("document.querySelector('#drawing').innerHTML")).includes('data-event="artemis-ii"'));
-  await evaluate("document.querySelector('#origin-reset').click()");
-  await waitFor("document.querySelector('#drawing').dataset.hidden === '0'");
-  assert.equal(await evaluate("document.querySelector('#origin-date').textContent"), '2026-12-08');
-  console.log('PASS origin date changes the set and reset restores all events');
+  await moveTo('.geo-pin[data-event=berlin]');
+  await waitFor("document.querySelector('#drawing').dataset.hovered === 'berlin'");
+  assert.ok((await evaluate("document.querySelector('.hover-card')?.textContent")).includes('柏林墙边境开放'));
+  assert.ok((await evaluate("document.querySelector('.hover-card')?.textContent")).includes('相关 7 个事件'));
+  assert.equal(await evaluate("document.querySelector('.event-label[data-event=hiroshima]').getAttribute('opacity')"), '1');
+  assert.equal(await evaluate("document.querySelector('.event-label[data-event=moon-landing]').getAttribute('opacity')"), '0.2');
+  assert.ok(await evaluate("document.querySelector('#drawing').innerHTML.includes('class=\"leader\"')"));
+  console.log('PASS hover snaps to the nearest point, highlights its thread and dims the rest');
+
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 1500, y: 1100});
+  await waitFor("document.querySelector('#drawing').dataset.hovered === ''");
+  assert.equal(await evaluate("document.querySelector('.event-label[data-event=moon-landing]').getAttribute('opacity')"), '1');
+  console.log('PASS leaving the point restores every annotation');
+
+  const before = await evaluate("({yaw:document.querySelector('#drawing').dataset.yaw,pitch:document.querySelector('#drawing').dataset.pitch})");
+  await send('Input.dispatchMouseEvent', {type: 'mousePressed', x: 800, y: 700, button: 'left', buttons: 1, clickCount: 1});
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 950, y: 760, buttons: 1});
+  await send('Input.dispatchMouseEvent', {type: 'mouseReleased', x: 950, y: 760, button: 'left', buttons: 0, clickCount: 1});
+  await new Promise(resolve => setTimeout(resolve, 300));
+  const after = await evaluate("({yaw:document.querySelector('#drawing').dataset.yaw,pitch:document.querySelector('#drawing').dataset.pitch})");
+  assert.notEqual(after.yaw, before.yaw);
+  assert.notEqual(after.pitch, before.pitch);
+  console.log('PASS dragging orbits the whole apparatus around the disk center');
 
   await click('.event-label[data-event=berlin] rect');
   await waitFor("document.querySelector('#detail').hidden === false");
   assert.equal(await evaluate("document.querySelector('#detail-title').textContent"), '柏林墙边境开放');
   assert.ok((await evaluate("document.querySelector('#detail-values').textContent")).includes('6,831'));
+  assert.ok((await evaluate("document.querySelector('#detail-values').textContent")).includes('7 个 · 悬停时光点高亮'));
   await evaluate("document.querySelector('#detail-close').click()");
   assert.equal(await evaluate("document.querySelector('#detail').hidden"), true);
   console.log('PASS label click opens the sourced event detail');
 
-  const beforeYaw = await evaluate("document.querySelector('#drawing').dataset.yaw");
   await evaluate("document.querySelector('#drawing').focus()");
+  const yawBefore = await evaluate("document.querySelector('#drawing').dataset.yaw");
   await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, nativeVirtualKeyCode: 39});
   await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, nativeVirtualKeyCode: 39});
-  assert.notEqual(await evaluate("document.querySelector('#drawing').dataset.yaw"), beforeYaw);
+  assert.notEqual(await evaluate("document.querySelector('#drawing').dataset.yaw"), yawBefore);
   console.log('PASS keyboard rotation changes the projection');
 
   await evaluate("document.querySelector('#svg-export').click()");
   const svgFile = await waitForDownload('eveneedle.svg');
   const svg = await fs.readFile(svgFile, 'utf8');
   assert.ok(svg.startsWith('<svg '));
-  assert.ok(svg.includes('class="event-label"'));
+  assert.equal((svg.match(/class="event-label/g) || []).length, 51);
   await evaluate("document.querySelector('#png-export').click()");
   const pngFile = await waitForDownload('eveneedle.png');
   const png = await fs.readFile(pngFile);
@@ -153,11 +172,11 @@ try {
   assert.ok((await evaluate("document.querySelector('#origin-open').getBoundingClientRect().right")) <= 390);
   assert.notEqual(await evaluate("getComputedStyle(document.querySelector('#scroll-right')).display"), 'none');
   const scrolled = await evaluate("document.querySelector('.drawing-scroll').scrollLeft");
-  assert.ok(scrolled > 0, 'mobile starts centered on the chart');
+  assert.ok(scrolled > 0, 'mobile starts centered on the device');
   await evaluate("document.querySelector('#scroll-right').click()");
   await new Promise(resolve => setTimeout(resolve, 600));
   assert.ok((await evaluate("document.querySelector('.drawing-scroll').scrollLeft")) > scrolled);
-  console.log('PASS mobile header, centered chart and pan controls');
+  console.log('PASS mobile header, centered device and pan controls');
 
   assert.deepEqual(errors, []);
   console.log('PASS no uncaught page or console errors');

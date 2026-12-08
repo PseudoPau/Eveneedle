@@ -19,11 +19,17 @@
 
 每条记录必须有且只有一个时间字段：
 
-- `age: number`：距 2026 年的年数，用于宇宙、地质、考古等深时事件。例如 `13.8e9` 表示约 138 亿年前。
-- `year: integer`：日历年。负数使用天文纪年，`-220` 对应公元前 221 年；`0` 对应公元前 1 年。
+- `age: number`：距 2026 年的年数，用于宇宙、地质、考古等深时事件。例如 `13.8e9` 表示约 138 亿年前。映射到日历年时使用 `TOP_YEAR - age`。
+- `year: integer`：日历年。负数使用天文纪年，`-220` 对应公元前 221 年；`0` 对应公元前 1 年。只给年份，不编造 1 月 1 日。
 - `date: 'YYYY-MM-DD'`：有明确日期的事件。四位年份补零，例如 `0868-05-11`。
 
-观察日期默认 2026-12-08。`lookback()` 会把时间字段换算成距观察日的年数；`age` 以 2026 年为基准，其他日期会整体平移。观察日期改早后，晚于该日期的事件会被 `drawScene()` 过滤，不绘入。
+观察日期固定为 2026-12-08。时间轴不是等比例尺：
+
+- 远古（≤ 0 年）用 `log(1 + 距今年数)` 压缩到 `ANCIENT_LEN`。
+- 近现代（0–2026）用分段轴 `0 / 1000 / 1800 / 1900 / 1950 / 2000 / 2026`，拉伸 1900–2026。
+- 公元 0 年是时间盘所在位置，也是两段的接缝。
+
+具体参数在 `src/model.js`，页面底部和「数据与来源」里会明确标注“远古压缩 / 近现代拉伸”。
 
 ## 地点字段
 
@@ -34,6 +40,29 @@
 - 没有单一地球坐标的事件（宇宙大爆炸、全球过程、跨地域协作、地外事件）使用 `null`，在时间轴上以空心菱形登记，不伪造 `(0,0)`。
 - 声明、发布、发射、发现与事件本身的地点要区分；例如 WHO 的 COVID-19 声明钉在日内瓦，而不是病毒起源地。
 
+## 半径包络
+
+事件在盘面上的局部半径是：
+
+```text
+r_geo   = WORLD_RADIUS × 地表大圆距离 / (π × 地球半径)
+r_local = r_geo × envelope(time)
+```
+
+`envelope` 在公元 0 年为 1，远古向下收窄到 0，近现代向上收窄到 0.16。它负责把点云收束成倒陀螺/梭形，是视觉压缩，不是第二个物理量。真实公里数保留在 `distance`、详情面板和悬停卡里。
+
+## 关系线
+
+每条事件还有一个 `threads` 数组，来自 `src/events.js` 末尾的 `threadMap`。可选值包括：
+
+```text
+cosmos deep-time earth life human cities writing china empire
+africa asia americas print science space flight war nuclear
+rights global health climate computing cern industry
+```
+
+悬停时，与当前事件共享至少一条 thread 的事件保持高亮；其余事件降到 20% 透明度。关系是编辑线索，不是因果证明，也不代表历史学共识。
+
 ## 来源与精度
 
 - `source` 必须是 `https://` 链接；`authority` 是来源机构或作者。
@@ -43,7 +72,7 @@
 
 ## 新增事件
 
-在 `src/events.js` 里按现有格式加一条 `record(...)`：
+在 `src/events.js` 里按现有格式加一条 `record(...)`，并在 `threadMap` 里给它至少一条 thread：
 
 ```js
 record(
@@ -62,10 +91,10 @@ npm run build
 npm test
 ```
 
-构建会检查 ID 唯一和模块语法，并生成输出文件；测试会检查时间字段、来源协议、日期范围、经纬度范围、事件总数和构建产物。新增或删除事件后，同步更新 `tests/model.test.mjs` 里的事件总数。
+构建会检查 ID 唯一和模块语法，并生成输出文件；测试会检查时间字段、来源协议、日期范围、经纬度范围、时间轴单调性、关系图完整性和构建产物。新增或删除事件后，同步更新 `tests/model.test.mjs` 里的事件总数。
 
 ## 数据文件
 
-- `src/events.js`：源数据，人工维护。
-- `events.json`：构建产物，schema 为 `eveneedle-events-v1`，包含 `origin` 和全部事件，供下载与外部复用。
+- `src/events.js`：源数据、来源、关系线，人工维护。
+- `events.json`：构建产物，schema 为 `eveneedle-events-v1`，包含 `origin`、全部事件和 threads，供下载与外部复用。
 - `eveneedle.svg`：默认视角的静态矢量快照，带完整事件的 `<metadata>`。

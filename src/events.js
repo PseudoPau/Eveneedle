@@ -66,3 +66,67 @@ export const events = [
   record('smallpox','全球消灭天花宣告',{date:'1980-05-08'},'history','瑞士 Geneva',[46.23,6.13],'世界卫生大会宣布全球消灭天花。图钉对应宣告机构所在地，不代表全球防疫工作只发生在日内瓦。','https://www.who.int/publications/i/item/WHA33-3','World Health Assembly / WHO','1980-05-08；宣告机构参考点'),
   record('ligo','引力波首次直接探测',{date:'2015-09-14'},'science','美国 LIGO Hanford',[46.45,-119.41],'Hanford 与 Livingston 两站探测到 GW150914。此图钉取 Hanford 测站作为参考；时间是信号到达地球之日，不是远方黑洞合并的发生时刻。','https://www.ligo.caltech.edu/page/press-release-gw150914','LIGO / Caltech / MIT','2015-09-14；双站观测，图钉取 Hanford 站'),
 ];
+
+// Event threads are the editorial relation graph used by hover highlighting.
+// An event is related to another when they share at least one thread.
+const threadMap = {
+  'big-bang': ['cosmos', 'deep-time'],
+  'recombination': ['cosmos', 'deep-time'],
+  'first-stars': ['cosmos', 'deep-time'],
+  'solar-system': ['cosmos', 'deep-time'],
+  'earth-forms': ['earth', 'deep-time'],
+  'early-life': ['life', 'earth'],
+  'oxygen': ['life', 'earth'],
+  'cambrian': ['life', 'earth'],
+  'permian': ['life', 'earth'],
+  'chicxulub': ['life', 'earth'],
+  'irhoud': ['human', 'africa'],
+  'gobekli': ['human', 'cities', 'asia'],
+  'catalhoyuk': ['human', 'cities', 'asia'],
+  'writing': ['cities', 'writing', 'asia'],
+  'giza': ['cities', 'africa', 'empire'],
+  'mohenjo': ['cities', 'asia'],
+  'yinxu': ['cities', 'writing', 'china'],
+  'qin': ['china', 'empire'],
+  'teotihuacan': ['cities', 'americas'],
+  'diamond': ['writing', 'china', 'print'],
+  'angkor': ['cities', 'asia'],
+  'zimbabwe': ['cities', 'africa'],
+  'gutenberg': ['print', 'writing'],
+  'principia': ['science', 'print'],
+  'us-declaration': ['rights', 'americas'],
+  'bastille': ['rights'],
+  'first-flight': ['flight', 'science', 'americas'],
+  'un-charter': ['rights', 'global'],
+  'hiroshima': ['war', 'nuclear', 'asia'],
+  'india': ['rights', 'asia'],
+  'transistor': ['computing', 'science', 'americas'],
+  'prc': ['china', 'global'],
+  'sputnik': ['space', 'science'],
+  'gagarin': ['space', 'science'],
+  'apollo-launch': ['space', 'flight', 'americas'],
+  'moon-landing': ['space', 'flight'],
+  'web': ['computing', 'cern'],
+  'berlin': ['war', 'rights'],
+  'web-open': ['computing', 'cern'],
+  'hgp': ['health', 'science', 'global'],
+  'higgs': ['science', 'cern'],
+  'paris': ['climate', 'global'],
+  'covid': ['health', 'global'],
+  'artemis-ii': ['space', 'flight', 'americas'],
+  'watt': ['science', 'industry'],
+  'darwin': ['science', 'life'],
+  'wwii': ['war'],
+  'udhr': ['rights', 'global'],
+  'cmb-discovery': ['science', 'cosmos', 'americas'],
+  'smallpox': ['health', 'global'],
+  'ligo': ['science', 'cosmos', 'americas'],
+};
+export const THREAD_NAMES = Object.freeze([...new Set(Object.values(threadMap).flat())].sort());
+for (const e of events) e.threads = Object.freeze(threadMap[e.id] || []);
+
+export function relatedEvents(event) {
+  if (!event) return [];
+  const threads = new Set(event.threads || []);
+  return events.filter(other => other.id !== event.id && other.threads.some(t => threads.has(t)));
+}

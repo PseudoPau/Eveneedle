@@ -2,8 +2,8 @@
   "name": "eveneedle",
   "private": true,
   "type": "module",
-  "version": "1.0.0",
-  "description": "以安娜堡为原点，把历史事件同时放进一张三维圆柱坐标图。",
+  "version": "2.0.0",
+  "description": "一座斜着的时间装置：公元 0 年时间盘、远古倒锥、近现代梭形；悬停高亮相关事件。",
   "scripts": {
     "build": "node scripts/build.mjs",
     "pretest": "node scripts/build.mjs",
