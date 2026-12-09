@@ -17,9 +17,9 @@ button:hover{border-color:var(--gold);color:var(--gold)}button:focus-visible{out
 main{display:block;height:calc(100vh - 64px);position:relative}
 .stage{position:absolute;inset:0;min-width:0;overflow:hidden;background:radial-gradient(circle at 54% 44%,#0c1424 0%,#080c14 44%,#05070c 100%)}
 #sky{display:block;width:100%;height:100%;touch-action:none;cursor:grab}#sky.dragging{cursor:grabbing}
-.origin-tag{position:absolute;z-index:3;transform:translate(14px,-50%);background:rgba(12,18,29,.9);border:1px solid #6f5a3a;color:#f2ead8;padding:6px 9px;text-align:left;border-radius:2px;cursor:pointer;box-shadow:0 8px 24px #0006;line-height:1.35;max-width:210px}
+.origin-tag{position:absolute;z-index:3;left:34px;bottom:64px;top:auto;transform:none;background:rgba(12,18,29,.9);border:1px solid #6f5a3a;color:#f2ead8;padding:6px 9px;text-align:left;border-radius:2px;cursor:pointer;box-shadow:0 8px 24px #0006;line-height:1.35;max-width:210px}
 .origin-tag:hover{border-color:var(--accent);color:var(--accent)}.origin-tag b{display:block;font-size:9px;letter-spacing:1.5px;color:var(--gold);font-weight:500}.origin-tag span{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.origin-tag small{display:block;font-size:9px;color:#8d98aa;white-space:nowrap}
-.hint{position:absolute;left:22px;bottom:18px;color:#6d7788;font-size:11px;letter-spacing:.4px;pointer-events:none}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;color:#6d7788;font-size:11px;letter-spacing:.4px;pointer-events:none}
 .axis-key{position:absolute;left:22px;top:18px;color:#6d7788;font-size:11px;line-height:1.8;pointer-events:none}
 .axis-key b{color:var(--gold);font-weight:500}
 aside{position:absolute;right:0;top:0;bottom:0;width:340px;z-index:6;background:rgba(9,13,21,.97);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;transform:translateX(102%);transition:transform .22s ease;box-shadow:-18px 0 50px #0005}aside.open{transform:translateX(0)}
@@ -41,8 +41,8 @@ aside{position:absolute;right:0;top:0;bottom:0;width:340px;z-index:6;background:
 .card.on{display:block}.card h3{margin:0 0 5px;font-size:14px;line-height:1.35;font-weight:600;color:#f4ead8}.card .meta{font-size:10px;color:#8d98aa;margin:0 0 7px}.card p{margin:0;font-size:11px;color:#b5ac9c;max-height:64px;overflow:hidden}.card .src{font-size:10px;color:var(--gold);display:block;margin-top:8px}
 dialog{width:min(430px,calc(100vw - 32px));background:#0d131e;color:var(--ink);border:1px solid #6f5a3a;padding:20px;border-radius:2px;box-shadow:0 30px 90px #000c}dialog::backdrop{background:#02040a9e}dialog h2{margin:0 0 4px;font-size:17px;font-weight:600}dialog p{margin:0 0 16px;color:#8d98aa;font-size:11px}.field{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center;margin:9px 0}.field label{font-size:11px;color:#b8b1a3}.field input,.field select{width:100%;background:#080d15;border:1px solid #2a3445;color:var(--ink);padding:8px 9px;border-radius:2px;font:inherit;font-size:12px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.dialog-actions button[type=submit]{border-color:var(--gold);color:var(--gold)}
 .detail{position:absolute;right:16px;bottom:16px;width:330px;max-height:34vh;overflow:auto;background:#0b111b;border:1px solid #3a4658;padding:15px 16px;display:none;z-index:5}.detail.on{display:block}.detail h3{margin:0 0 8px;font-size:16px}.detail p{font-size:11.5px;color:#b8b1a3}.detail a{color:var(--gold);font-size:11px}.detail button{float:right;border:0;padding:0;font-size:20px;line-height:1}
-.legend{position:absolute;left:22px;bottom:40px;display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#8d98aa;pointer-events:none}.legend i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:4px;vertical-align:1px}
-@media(max-width:900px){aside{left:0;right:0;top:auto;bottom:0;width:auto;height:38vh;transform:translateY(102%);border-left:0;border-top:1px solid var(--line)}aside.open{transform:none}.detail{right:10px;bottom:calc(38vh + 10px);width:calc(100% - 20px)}.legend{bottom:auto;top:18px;left:auto;right:18px}.axis-key{display:none}.hint{bottom:12px}}
+.legend{position:absolute;right:22px;bottom:18px;left:auto;display:flex;gap:12px;flex-wrap:wrap;font-size:10px;color:#8d98aa;pointer-events:none}.legend i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:4px;vertical-align:1px}
+@media(max-width:900px){aside{left:0;right:0;top:auto;bottom:0;width:auto;height:38vh;transform:translateY(102%);border-left:0;border-top:1px solid var(--line)}aside.open{transform:none}.detail{right:10px;bottom:calc(38vh + 10px);width:calc(100% - 20px)}.legend{bottom:12px;right:12px;font-size:9px;max-width:55vw}.axis-key{display:none}.hint{display:none}.origin-tag{left:12px;bottom:44px;max-width:180px}}
 </style>
 </head>
 <body>
@@ -90,7 +90,8 @@ let catalogOpen=false;
 const allEvents=(await (await fetch('./events.json')).json()).events;
 let origin={...DEFAULT_ORIGIN};
 let maxDistance=eventDistanceScale(allEvents,origin);
-const view={yaw:1.05,pitch:-.1,zoom:1,panX:0,panY:0};
+const q=new URLSearchParams(location.search);
+const view={yaw:q.has('yaw')?+q.get('yaw'):.65,pitch:q.has('pitch')?+q.get('pitch'):-.25,zoom:q.has('zoom')?+q.get('zoom'):1,panX:0,panY:0};
 const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
 let w=0,h=0,dpr=1,hovered=null,selected=null,drag=null,moved=false,positions=[];
 const relatedIds=id=>{
@@ -137,9 +138,13 @@ function drawAxis(){
   const z=project(orbitPoint(axisPoint(0),view.yaw,view.pitch),view,w,h);
   ctx.strokeStyle='#f2dfb8';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(z[0]-4,z[1]);ctx.lineTo(z[0]+4,z[1]);ctx.stroke();
   ctx.fillStyle='#f2dfb8';ctx.font='600 11px -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif';ctx.fillText('0',z[0]+8,z[1]-7);
-  // Origin marker: a cross, and a DOM label placed at its projection.
-  ctx.save();ctx.strokeStyle='#f0c674';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(z[0]-5,z[1]);ctx.lineTo(z[0]+5,z[1]);ctx.moveTo(z[0],z[1]-5);ctx.lineTo(z[0],z[1]+5);ctx.stroke();ctx.restore();
-  const tag=document.getElementById('origin-tag'); if(tag){tag.style.left=Math.min(w-220,Math.max(4,z[0]+10))+'px';tag.style.top=Math.min(h-46,Math.max(8,z[1]-34))+'px';}
+  // The origin is marked by a cross; its label is a marginal callout.
+  const tag=document.getElementById('origin-tag');
+  if(tag){
+    const end={x:tag.offsetLeft+tag.offsetWidth+2,y:tag.offsetTop+16};
+    ctx.save();ctx.strokeStyle='rgba(215,194,155,.34)';ctx.lineWidth=.8;ctx.setLineDash([3,5]);ctx.beginPath();
+    ctx.moveTo(z[0],z[1]);ctx.lineTo(end.x-36,end.y);ctx.lineTo(end.x,end.y);ctx.stroke();ctx.restore();
+  }
   const ticks=[[-13.8e9,'138 亿年前'],[-1e6,'100 万年前'],[-1000,'公元前 1000 年'],[0,''],[1000,'1000'],[1800,'1800'],[1900,'1900'],[1950,'1950'],[2000,'2000'],[TOP_YEAR,'2026']];
   ctx.font='10px -apple-system,BlinkMacSystemFont,PingFang SC,sans-serif';
   for(const [year,label] of ticks){
@@ -166,6 +171,12 @@ function drawCompass(){
   }
   ctx.restore();
 }
+function drawOriginMark(){
+  const o=project(orbitPoint(axisPoint(0),view.yaw,view.pitch),view,w,h);
+  ctx.save();ctx.strokeStyle='#f0c674';ctx.lineWidth=1.4;ctx.shadowColor='#f0c674';ctx.shadowBlur=5;
+  ctx.beginPath();ctx.moveTo(o[0]-7,o[1]-7);ctx.lineTo(o[0]+7,o[1]+7);ctx.moveTo(o[0]+7,o[1]-7);ctx.lineTo(o[0]-7,o[1]+7);ctx.stroke();
+  ctx.shadowBlur=0;ctx.fillStyle='#f0c674';ctx.beginPath();ctx.arc(o[0],o[1],1.8,0,Math.PI*2);ctx.fill();ctx.restore();
+}
 function draw(){
   ctx.clearRect(0,0,w,h);
   drawCompass();
@@ -187,6 +198,7 @@ function draw(){
     if(active){ctx.globalAlpha=1;ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(d.x,d.y,10,0,Math.PI*2);ctx.stroke();}
   }
   ctx.globalAlpha=1;
+  drawOriginMark();
 }
 function nearest(x,y){
   let best=null,bd=14;
@@ -232,7 +244,7 @@ canvas.addEventListener('pointerup',e=>{
 });
 canvas.addEventListener('pointercancel',()=>{drag=null;canvas.classList.remove('dragging');});
 canvas.addEventListener('wheel',e=>{e.preventDefault();view.zoom=Math.max(.5,Math.min(4,view.zoom*Math.exp(-Math.max(-100,Math.min(100,e.deltaY))*.002)));layout();draw();},{passive:false});
-document.getElementById('reset').onclick=()=>{view.yaw=1.05;view.pitch=-.1;view.zoom=1;layout();draw();};
+document.getElementById('reset').onclick=()=>{view.yaw=.65;view.pitch=-.25;view.zoom=1;layout();draw();};
 // catalog
 const eras=[['深时','<-1e6'],['远古','<=500'],['中世纪','<=1500'],['近世','<=1800'],['19 世纪','<=1900'],['20 世纪','<=2000'],['21 世纪','<=2026']];
 const groups=[];
