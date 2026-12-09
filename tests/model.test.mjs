@@ -247,7 +247,7 @@ test('the committed build artifacts are current and expose the V4 data shell', a
   const html = await fs.readFile(path.join(root, 'index.html'), 'utf8');
   const svg = await fs.readFile(path.join(root, 'eveneedle.svg'), 'utf8');
   const json = JSON.parse(await fs.readFile(path.join(root, 'events.json'), 'utf8'));
-  assert.ok(html.includes('<title>Eveneedle V4 · 暗场星图原型</title>'));
+  assert.ok(html.includes('<title>Eveneedle · 暗场星图</title>'));
   assert.ok(html.includes('id="sky"') && html.includes('id="catalog"'));
   assert.ok(html.includes('./events.json') && html.includes("./src/model.js"));
   assert.ok(!html.includes('/*STYLE*/') && !html.includes('/*SCRIPT*/'));
