@@ -22,7 +22,7 @@ main{display:block;height:calc(100vh - 64px);position:relative}
 .origin-tag:hover{border-color:var(--accent);color:var(--accent)}.origin-tag b{display:block;font-size:9px;letter-spacing:1.8px;color:var(--cyan);font-weight:500;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.origin-tag span{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.origin-tag small{display:block;font-size:9px;color:#8d98aa;white-space:nowrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 .hint{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;color:#66818f;font-size:10px;letter-spacing:.6px;pointer-events:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-shadow:0 0 8px #000}
 .axis-key{position:absolute;left:24px;top:18px;color:#7d99a6;font-size:10.5px;line-height:1.85;pointer-events:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.3px}
-.axis-key b{color:var(--gold);font-weight:500}
+.axis-key b{color:var(--gold);font-weight:500}.lod-readout{color:#5f8b99;font-size:9px;letter-spacing:.6px}
 aside{position:absolute;right:0;top:0;bottom:0;width:340px;z-index:6;background:linear-gradient(180deg,rgba(5,13,22,.98),rgba(4,9,16,.99));border-left:1px solid rgba(121,230,255,.24);display:flex;flex-direction:column;min-height:0;transform:translateX(102%);transition:transform .22s ease;box-shadow:-18px 0 50px #0005}aside.open{transform:translateX(0)}
 .catalog-head{padding:16px 16px 12px;border-bottom:1px solid var(--line)}
 .catalog-close{position:absolute;right:12px;top:10px;border:0;padding:0;font-size:20px;line-height:1;color:#8d98aa}.catalog-close:hover{color:var(--gold)}
@@ -61,7 +61,7 @@ dialog{width:min(430px,calc(100vw - 32px));background:#0d131e;color:var(--ink);b
     <canvas id="sky" aria-label="事件星空；拖动旋转，双指缩放，点击查看事件"></canvas>
     <div class="hud" aria-hidden="true"><div class="hud-grid"></div><div class="hud-scan"></div><div class="hud-vignette"></div><div class="hud-corners"><i></i><i></i><i></i><i></i></div></div>
     <button id="origin-tag" class="origin-tag" type="button" aria-label="修改观察原点"><b>原点 / ORIGIN</b><span id="origin-name">Ann Arbor</span><small id="origin-coord">42.28°, -83.74°</small></button>
-    <div class="axis-key"><b>t</b> ↓ 远古 · ↑ 2026<br><b>粗细</b> 远古短粗 · 现代长细<br><b>0</b> 公元 0 年刻度</div>
+    <div class="axis-key"><b>t</b> ↓ 远古 · ↑ 2026<br><b>粗细</b> 远古短粗 · 现代长细<br><b>0</b> 公元 0 年刻度<br><span class="lod-readout" id="lod-readout">LOD / --</span></div>
     <div class="legend" id="legend"></div>
     <div class="hint">拖动旋转 · 双指缩放 / 平移 · 滚轮缩放 · 点击星点</div>
     <div class="card" id="card"></div>
@@ -94,7 +94,7 @@ let maxDistance=eventDistanceScale(allEvents,origin);
 const q=new URLSearchParams(location.search);
 const view={yaw:q.has('yaw')?+q.get('yaw'):.65,pitch:q.has('pitch')?+q.get('pitch'):-.25,zoom:q.has('zoom')?+q.get('zoom'):1,panX:0,panY:0};
 const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
-let w=0,h=0,dpr=1,hovered=null,selected=null,pinned=null,drag=null,moved=false,positions=[],pinch=null;const pointers=new Map();
+let w=0,h=0,dpr=1,hovered=null,selected=null,pinned=null,drag=null,moved=false,positions=[],visiblePositions=[],pinch=null;const pointers=new Map();
 const relatedIds=id=>{
   const e=allEvents.find(x=>x.id===id); if(!e) return new Set();
   const shared=allEvents.filter(o=>o.id!==id&&o.threads?.some(t=>e.threads?.includes(t)));
@@ -189,22 +189,44 @@ function draw(){
   const focusId=pinned||hovered;
   const rel=focusId?relatedIds(focusId):new Set();
   canvas.dataset.focus=focusId||'';canvas.dataset.related=String(rel.size);
+  // A soft density field behind the points: the star cloud gets atmosphere
+  // without adding decorative, non-event stars.
+  if(positions.length){
+    let cx=0,cy=0;for(const d of positions){cx+=d.x;cy+=d.y;}cx/=positions.length;cy/=positions.length;
+    const halo=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(w,h)*.46);
+    halo.addColorStop(0,'rgba(38,100,132,.10)');halo.addColorStop(.45,'rgba(28,62,104,.055)');halo.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=halo;ctx.fillRect(0,0,w,h);
+  }
   if(focusId){
     const a=positions.find(d=>d.e.id===focusId);
-    if(a){ctx.save();ctx.strokeStyle='rgba(240,198,116,.32)';ctx.lineWidth=.7;ctx.setLineDash([2,5]);ctx.beginPath();
+    if(a){ctx.save();ctx.strokeStyle='rgba(121,230,255,.38)';ctx.lineWidth=.8;ctx.setLineDash([2,5]);ctx.beginPath();
       [...rel].slice(0,24).forEach(id=>{const b=positions.find(d=>d.e.id===id);if(b){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}});ctx.stroke();ctx.restore();}
   }
+  // Screen-space LOD: below high zoom, keep one point per small screen cell.
+  // Anchors, the focused point and its relation set are always drawn.
+  const lodCell=Math.max(1.1,4.4/Math.max(.5,view.zoom));
+  const occupied=new Set();visiblePositions=[];
+  const depths=positions.map(d=>d.depth),dmin=Math.min(...depths),dmax=Math.max(...depths),dspan=(dmax-dmin)||1;
+  ctx.save();ctx.globalCompositeOperation='lighter';
   for(const d of positions){
-    const id=d.e.id, hot=id===focusId, on=rel.has(id), active=id===selected;
+    const id=d.e.id, hot=id===focusId, on=rel.has(id), active=id===selected, priority=hot||on||active||d.e.anchor;
+    const key=Math.floor(d.x/lodCell)+':'+Math.floor(d.y/lodCell);
+    if(!priority&&occupied.has(key))continue;
+    if(!priority)occupied.add(key);
+    visiblePositions.push(d);
     const dim=focusId&&!hot&&!on&&!active;
     const c=colorMode==='region'?(regionPalette[regionOf(d.e)]||'#d7c29b'):(palette[d.e.category]||'#d7c29b');
-    const radius=hot?4.2:on?3:active?4:(d.e.anchor?2.2:1.15);
-    ctx.globalAlpha=dim?.12:(d.e.anchor?1:.72);
+    const radius=hot?4.2:on?3:active?4:(d.e.anchor?2.2:1.05);
+    const depthFade=priority?1:(.55+.45*(1-(d.depth-dmin)/dspan));
+    ctx.globalAlpha=dim?.12:(d.e.anchor?1:.68*depthFade);
     ctx.beginPath();ctx.arc(d.x,d.y,radius,0,Math.PI*2);ctx.fillStyle=hot?'#fff':c;ctx.shadowColor=c;ctx.shadowBlur=(hot||on||active||d.e.anchor)?(hot?18:on?10:5):0;ctx.fill();ctx.shadowBlur=0;
     if(hot){ctx.globalAlpha=1;ctx.strokeStyle=c;ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(d.x,d.y,8,0,Math.PI*2);ctx.stroke();}
     if(active){ctx.globalAlpha=1;ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(d.x,d.y,10,0,Math.PI*2);ctx.stroke();}
   }
+  ctx.restore();
   ctx.globalAlpha=1;
+  canvas.dataset.visible=String(visiblePositions.length);canvas.dataset.lod=lodCell.toFixed(2);
+  const lodEl=document.getElementById('lod-readout');if(lodEl)lodEl.textContent=`LOD / ${visiblePositions.length.toLocaleString('zh-CN')} visible`;
   drawOriginMark();
   if(pinned){
     const p=positions.find(d=>d.e.id===pinned),el=document.getElementById('card');
@@ -216,7 +238,7 @@ function draw(){
 }
 function nearest(x,y){
   let best=null,bd=14;
-  for(const d of positions){const dist=Math.hypot(d.x-x,d.y-y);if(dist<bd){bd=dist;best=d;}}
+  for(const d of visiblePositions){const dist=Math.hypot(d.x-x,d.y-y);if(dist<bd){bd=dist;best=d;}}
   return best;
 }
 function placeCard(el,x,y){

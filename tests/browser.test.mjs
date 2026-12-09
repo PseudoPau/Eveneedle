@@ -111,7 +111,14 @@ try {
   assert.equal(await evaluate("document.querySelector('#catalog-toggle').getAttribute('aria-expanded')"), 'false');
   assert.ok((await evaluate("document.querySelector('#legend').innerText")).includes('科技 16'));
   assert.ok((await evaluate("document.querySelector('#legend').innerText")).includes('金融 15'));
-  console.log('PASS initial render: 10000 events, canvas starfield, catalog collapsed');
+  const visibleAtOverview = Number(await evaluate("document.querySelector('#sky').dataset.visible"));
+  assert.ok(visibleAtOverview < 10000, 'LOD should cull overlapping points at overview');
+  await send('Input.dispatchMouseEvent', {type: 'mouseWheel', x: 800, y: 600, deltaX: 0, deltaY: -500});
+  await new Promise(resolve => setTimeout(resolve, 300));
+  const visibleZoomed = Number(await evaluate("document.querySelector('#sky').dataset.visible"));
+  assert.ok(visibleZoomed > visibleAtOverview, 'zooming in should reveal more points');
+  await evaluate("document.querySelector('#reset').click()");
+  console.log('PASS initial render: 10000 events, LOD culling, catalog collapsed');
 
   await evaluate("document.querySelector('#catalog-toggle').click()");
   await waitFor("document.querySelector('#catalog').classList.contains('open')");
