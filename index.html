@@ -39,11 +39,11 @@ aside{position:absolute;right:0;top:0;bottom:0;width:340px;z-index:6;background:
 .row .t{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9d3c7}
 .row .y{font-size:9.5px;color:#7c8798;white-space:nowrap}
 .card{position:absolute;width:252px;padding:13px 14px;background:linear-gradient(180deg,rgba(8,18,30,.97),rgba(4,10,17,.96));border:1px solid rgba(121,230,255,.5);box-shadow:0 18px 50px #0009,0 0 24px rgba(121,230,255,.12);pointer-events:none;display:none;z-index:5}
-.card.on{display:block}.card h3{margin:0 0 5px;font-size:14px;line-height:1.35;font-weight:600;color:#f4ead8}.card .meta{font-size:10px;color:#8d98aa;margin:0 0 7px}.card p{margin:0;font-size:11px;color:#b5ac9c;max-height:64px;overflow:hidden}.card .src{font-size:10px;color:var(--gold);display:block;margin-top:8px}
+.card.on{display:block}.card.pinned{pointer-events:auto}.card-close{position:absolute;right:7px;top:4px;border:0;background:transparent;color:#7d99a6;font-size:18px;line-height:1;padding:0;pointer-events:auto}.card-close:hover{color:var(--cyan)}.card h3{margin:0 0 5px;font-size:14px;line-height:1.35;font-weight:600;color:#f4ead8}.card .meta{font-size:10px;color:#8d98aa;margin:0 0 7px}.card p{margin:0;font-size:11px;color:#b5ac9c;max-height:64px;overflow:hidden}.card .src{font-size:10px;color:var(--gold);display:block;margin-top:8px}
 dialog{width:min(430px,calc(100vw - 32px));background:#0d131e;color:var(--ink);border:1px solid #6f5a3a;padding:20px;border-radius:2px;box-shadow:0 30px 90px #000c}dialog::backdrop{background:#02040a9e}dialog h2{margin:0 0 4px;font-size:17px;font-weight:600}dialog p{margin:0 0 16px;color:#8d98aa;font-size:11px}.field{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center;margin:9px 0}.field label{font-size:11px;color:#b8b1a3}.field input,.field select{width:100%;background:#080d15;border:1px solid #2a3445;color:var(--ink);padding:8px 9px;border-radius:2px;font:inherit;font-size:12px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.dialog-actions button[type=submit]{border-color:var(--gold);color:var(--gold)}
-.detail{position:absolute;right:16px;bottom:16px;width:330px;max-height:34vh;overflow:auto;background:linear-gradient(180deg,rgba(8,18,30,.97),rgba(4,10,17,.96));border:1px solid rgba(121,230,255,.45);box-shadow:0 18px 60px #000b,0 0 24px rgba(121,230,255,.1);padding:15px 16px;display:none;z-index:5}.detail.on{display:block}.detail h3{margin:0 0 8px;font-size:16px}.detail p{font-size:11.5px;color:#b8b1a3}.detail a{color:var(--gold);font-size:11px}.detail button{float:right;border:0;padding:0;font-size:20px;line-height:1}
+
 .legend{position:absolute;right:22px;bottom:18px;left:auto;display:flex;gap:12px;flex-wrap:wrap;font-size:9.5px;color:#7d99a6;pointer-events:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2px;text-shadow:0 0 8px #000}.legend i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:4px;vertical-align:1px}
-@media(max-width:900px){aside{left:0;right:0;top:auto;bottom:0;width:auto;height:38vh;transform:translateY(102%);border-left:0;border-top:1px solid var(--line)}aside.open{transform:none}.detail{right:10px;bottom:calc(38vh + 10px);width:calc(100% - 20px)}.legend{bottom:12px;right:12px;font-size:9px;max-width:55vw}.axis-key{display:none}.hint{display:none}.origin-tag{left:12px;bottom:44px;max-width:180px}}
+@media(max-width:900px){aside{left:0;right:0;top:auto;bottom:0;width:auto;height:38vh;transform:translateY(102%);border-left:0;border-top:1px solid var(--line)}aside.open{transform:none}.legend{bottom:12px;right:12px;font-size:9px;max-width:55vw}.axis-key{display:none}.hint{display:none}.origin-tag{left:12px;bottom:44px;max-width:180px}}
 </style>
 </head>
 <body>
@@ -65,7 +65,6 @@ dialog{width:min(430px,calc(100vw - 32px));background:#0d131e;color:var(--ink);b
     <div class="legend" id="legend"></div>
     <div class="hint">拖动旋转 · 双指缩放 / 平移 · 滚轮缩放 · 点击星点</div>
     <div class="card" id="card"></div>
-    <div class="detail" id="detail"><button id="detail-close" aria-label="关闭">×</button><p class="meta" id="detail-meta"></p><h3 id="detail-title"></h3><p id="detail-note"></p><a id="detail-source" target="_blank" rel="noopener noreferrer"></a></div>
   </section>
   <aside id="catalog"><div class="catalog-head"><button id="catalog-close" class="catalog-close" aria-label="收起目录">×</button><h2>事件目录</h2><input class="search" id="search" placeholder="搜索标题或年份…" autocomplete="off"><div class="catalog-meta"><span id="count">…</span><span>悬停预览 · 点击打开</span></div></div><div class="catalog-list" id="list"></div></aside>
 <dialog id="origin-dialog">
@@ -95,10 +94,13 @@ let maxDistance=eventDistanceScale(allEvents,origin);
 const q=new URLSearchParams(location.search);
 const view={yaw:q.has('yaw')?+q.get('yaw'):.65,pitch:q.has('pitch')?+q.get('pitch'):-.25,zoom:q.has('zoom')?+q.get('zoom'):1,panX:0,panY:0};
 const canvas=document.getElementById('sky'),ctx=canvas.getContext('2d');
-let w=0,h=0,dpr=1,hovered=null,selected=null,drag=null,moved=false,positions=[],pinch=null;const pointers=new Map();
+let w=0,h=0,dpr=1,hovered=null,selected=null,pinned=null,drag=null,moved=false,positions=[],pinch=null;const pointers=new Map();
 const relatedIds=id=>{
   const e=allEvents.find(x=>x.id===id); if(!e) return new Set();
-  return new Set(allEvents.filter(o=>o.id!==id&&o.threads?.some(t=>e.threads?.includes(t))).map(o=>o.id));
+  const shared=allEvents.filter(o=>o.id!==id&&o.threads?.some(t=>e.threads?.includes(t)));
+  const anchors=shared.filter(o=>o.anchor);
+  const chosen=anchors.length?anchors:shared.slice(0,24);
+  return new Set(chosen.map(o=>o.id));
 };
 function resize(){
   const r=canvas.getBoundingClientRect(); dpr=Math.min(2,window.devicePixelRatio||1); w=r.width; h=r.height;
@@ -184,15 +186,17 @@ function draw(){
   ctx.clearRect(0,0,w,h);
   drawCompass();
   drawAxis();
-  const rel=hovered?relatedIds(hovered):new Set();
-  if(hovered){
-    const a=positions.find(d=>d.e.id===hovered);
+  const focusId=pinned||hovered;
+  const rel=focusId?relatedIds(focusId):new Set();
+  canvas.dataset.focus=focusId||'';canvas.dataset.related=String(rel.size);
+  if(focusId){
+    const a=positions.find(d=>d.e.id===focusId);
     if(a){ctx.save();ctx.strokeStyle='rgba(240,198,116,.32)';ctx.lineWidth=.7;ctx.setLineDash([2,5]);ctx.beginPath();
       [...rel].slice(0,24).forEach(id=>{const b=positions.find(d=>d.e.id===id);if(b){ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);}});ctx.stroke();ctx.restore();}
   }
   for(const d of positions){
-    const id=d.e.id, hot=id===hovered, on=rel.has(id), active=id===selected;
-    const dim=hovered&&!hot&&!on&&!active;
+    const id=d.e.id, hot=id===focusId, on=rel.has(id), active=id===selected;
+    const dim=focusId&&!hot&&!on&&!active;
     const c=colorMode==='region'?(regionPalette[regionOf(d.e)]||'#d7c29b'):(palette[d.e.category]||'#d7c29b');
     const radius=hot?4.2:on?3:active?4:(d.e.anchor?2.2:1.15);
     ctx.globalAlpha=dim?.12:(d.e.anchor?1:.72);
@@ -208,33 +212,38 @@ function nearest(x,y){
   for(const d of positions){const dist=Math.hypot(d.x-x,d.y-y);if(dist<bd){bd=dist;best=d;}}
   return best;
 }
-function card(e,c,x,y){
-  const el=document.getElementById('card');
-  if(!e){el.classList.remove('on');return;}
-  const year=eventYear(e), dist=c.located?Math.round(c.distance).toLocaleString('zh-CN')+' km':'仅时间';
-  const bearing=c.located&&c.bearing!=null?c.bearing.toFixed(1)+'°':'—';
-  const coords=e.point?`${e.point.lat.toFixed(2)}°, ${e.point.lon.toFixed(2)}°`:'仅时间定位';
-  el.innerHTML=`<h3>${escapeHTML(e.title)}</h3><p class="meta">${escapeHTML(year)} · ${catName[e.category]||e.category} · ${dist} · ${bearing}</p><p class="meta">${escapeHTML(e.place||'地点未注明')} · ${coords}</p><p>${escapeHTML(e.note||'')}</p>`;
-  el.classList.add('on');
-  const safeRight=w-(catalogOpen?340:0), cw=el.offsetWidth||240, ch=el.offsetHeight||120;
+function placeCard(el,x,y){
+  const safeRight=w-(catalogOpen?340:0), cw=el.offsetWidth||252, ch=el.offsetHeight||120;
   let left=x+16, top=y-ch-14;
   if(left+cw>safeRight-8) left=x-cw-16;
   if(top<8) top=y+18;
   el.style.left=Math.max(8,Math.min(left,safeRight-cw-8))+'px';
   el.style.top=Math.max(8,Math.min(top,h-ch-8))+'px';
 }
+function card(e,c,x,y,isPinned=false){
+  const el=document.getElementById('card');
+  if(!e){el.classList.remove('on','pinned');return;}
+  const year=eventYear(e), dist=c.located?Math.round(c.distance).toLocaleString('zh-CN')+' km':'仅时间';
+  const bearing=c.located&&c.bearing!=null?c.bearing.toFixed(1)+'°':'—';
+  const coords=e.point?`${e.point.lat.toFixed(2)}°, ${e.point.lon.toFixed(2)}°`:'仅时间定位';
+  el.innerHTML=`<button class="card-close" id="card-close" aria-label="关闭">×</button><h3>${escapeHTML(e.title)}</h3><p class="meta">${escapeHTML(year)} · ${catName[e.category]||e.category} · ${dist} · ${bearing}</p><p class="meta">${escapeHTML(e.place||'地点未注明')} · ${coords}</p><p>${escapeHTML(e.note||'')}</p>`;
+  el.classList.toggle('pinned',isPinned);el.classList.add('on');placeCard(el,x,y);
+}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setHover(id){hovered=id||null;draw();highlightCatalog();}
 function highlightCatalog(){document.querySelectorAll('.row').forEach(r=>r.classList.toggle('hot',r.dataset.id===hovered));}
-function showDetail(e,c){
-  if(!e)return;selected=e.id;
-  const d=document.getElementById('detail');
-  const where=e.point?`${e.place||'地点未注明'} · ${e.point.lat.toFixed(2)}°, ${e.point.lon.toFixed(2)}°`:'仅时间定位';
-  document.getElementById('detail-meta').textContent=`${eventYear(e)} · ${catName[e.category]||e.category} · ${c.located?Math.round(c.distance).toLocaleString('zh-CN')+' km':'仅时间'} · ${where}`;
-  document.getElementById('detail-title').textContent=e.title;document.getElementById('detail-note').textContent=e.note;
-  const a=document.getElementById('detail-source');a.href=e.source;a.textContent=e.authority;a.target='_blank';d.classList.add('on');draw();
+function pin(e,c){
+  if(!e)return;
+  pinned=e.id;selected=e.id;hovered=null;
+  const p=positions.find(d=>d.e.id===e.id);
+  if(p)card(e,c,p.x,p.y,true);
+  draw();highlightCatalog();
 }
-document.getElementById('detail-close').onclick=()=>{selected=null;document.getElementById('detail').classList.remove('on');draw();};
+function unpin(){
+  pinned=null;selected=null;hovered=null;card(null);draw();highlightCatalog();
+}
+document.getElementById('card').addEventListener('click',e=>{if(e.target.closest('#card-close'))unpin();});
+
 canvas.addEventListener('pointerdown',e=>{
   canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pointers.size===1){drag={x:e.clientX,y:e.clientY,yaw:view.yaw,pitch:view.pitch};moved=false;pinch=null;}
@@ -250,6 +259,7 @@ canvas.addEventListener('pointermove',e=>{
     layout();draw();return;
   }
   if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>3)moved=true;if(moved){view.yaw=drag.yaw+dx*.007;view.pitch=Math.max(-.55,Math.min(.55,drag.pitch+dy*.005));layout();draw();}return;}
+  if(pinned)return;
   const r=canvas.getBoundingClientRect(),hx=e.clientX-r.left,hy=e.clientY-r.top,n=nearest(hx,hy);
   if(n){setHover(n.e.id);card(n.e,n.c,n.x,n.y);}else{setHover(null);card(null);}
 });
@@ -258,7 +268,7 @@ canvas.addEventListener('pointerup',e=>{
   if(pointers.size<2)pinch=null;
   if(pointers.size===1){const p=[...pointers.values()][0];drag={x:p.x,y:p.y,yaw:view.yaw,pitch:view.pitch};moved=true;return;}
   if(pointers.size===0){
-    if(drag&&!moved){const r=canvas.getBoundingClientRect(),n=nearest(e.clientX-r.left,e.clientY-r.top);if(n)showDetail(n.e,n.c);}
+    if(drag&&!moved){const r=canvas.getBoundingClientRect(),n=nearest(e.clientX-r.left,e.clientY-r.top);if(n)pin(n.e,n.c);else unpin();}
     drag=null;canvas.classList.remove('dragging');
   }
 });
@@ -273,7 +283,7 @@ groups.sort((a,b)=>eras.findIndex(x=>x[0]===a.name)-eras.findIndex(x=>x[0]===b.n
 function renderCatalog(filter=''){
   const q=filter.trim().toLowerCase(),list=document.getElementById('list');list.innerHTML='';let n=0;
   for(const g of groups){const items=g.items.filter(e=>!q||(e.title+' '+eventYear(e)).toLowerCase().includes(q));if(!items.length)continue;const h=document.createElement('div');h.className='group';h.textContent=`${g.name} · ${items.length}`;list.append(h);
-    for(const e of items){n++;const row=document.createElement('div');row.className='row';row.dataset.id=e.id;row.style.setProperty('--c',colorMode==='region'?(regionPalette[regionOf(e)]||'#d7c29b'):(palette[e.category]||'#d7c29b'));row.innerHTML=`<span class="dot"></span><span class="t">${escapeHTML(e.title)}</span><span class="y">${escapeHTML(eventYear(e))}</span>`;row.addEventListener('mouseenter',()=>{setHover(e.id);const p=positions.find(d=>d.e.id===e.id);if(p)card(e,coordinates(e,origin,maxDistance),p.x,p.y);});row.addEventListener('mouseleave',()=>{setHover(null);card(null);});row.addEventListener('click',()=>{const p=positions.find(d=>d.e.id===e.id);if(p){showDetail(e,coordinates(e,origin,maxDistance));if(innerWidth<=900)setCatalog(false);}});list.append(row);}}
+    for(const e of items){n++;const row=document.createElement('div');row.className='row';row.dataset.id=e.id;row.style.setProperty('--c',colorMode==='region'?(regionPalette[regionOf(e)]||'#d7c29b'):(palette[e.category]||'#d7c29b'));row.innerHTML=`<span class="dot"></span><span class="t">${escapeHTML(e.title)}</span><span class="y">${escapeHTML(eventYear(e))}</span>`;row.addEventListener('mouseenter',()=>{if(pinned)return;setHover(e.id);const p=positions.find(d=>d.e.id===e.id);if(p)card(e,coordinates(e,origin,maxDistance),p.x,p.y);});row.addEventListener('mouseleave',()=>{if(pinned)return;setHover(null);card(null);});row.addEventListener('click',()=>{pin(e,coordinates(e,origin,maxDistance));if(innerWidth<=900)setCatalog(false);});list.append(row);}}
   document.getElementById('count').textContent=`${n} / ${allEvents.length} 个事件`;
 }
 document.getElementById('search').addEventListener('input',e=>renderCatalog(e.target.value));

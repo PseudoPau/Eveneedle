@@ -126,6 +126,17 @@ try {
   assert.ok(bounds.inside && bounds.leftOfCatalog);
   console.log('PASS hover card stays inside the viewport and clear of the catalog');
 
+  await evaluate("document.querySelector('.row').click()");
+  await waitFor("document.querySelector('#card').classList.contains('pinned')");
+  assert.equal(await evaluate("document.querySelector('#sky').dataset.focus"), 'big-bang');
+  assert.ok(Number(await evaluate("document.querySelector('#sky').dataset.related")) >= 0);
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 100, y: 100});
+  await new Promise(resolve => setTimeout(resolve, 200));
+  assert.equal(await evaluate("document.querySelector('#card').classList.contains('on')"), true);
+  await evaluate("document.querySelector('#card-close').click()");
+  assert.equal(await evaluate("document.querySelector('#card').classList.contains('on')"), false);
+  console.log('PASS click pins the card, keeps it after pointer leaves, and close clears it');
+
   await evaluate("document.querySelector('#catalog-close').click()");
   await waitFor("!document.querySelector('#catalog').classList.contains('open')");
   await evaluate("document.querySelector('#origin-tag').click()");
