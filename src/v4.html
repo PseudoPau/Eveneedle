@@ -39,11 +39,11 @@ aside{position:absolute;right:0;top:0;bottom:0;width:340px;z-index:6;background:
 .row .t{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9d3c7}
 .row .y{font-size:9.5px;color:#7c8798;white-space:nowrap}
 .card{position:absolute;width:252px;padding:13px 14px;background:linear-gradient(180deg,rgba(8,18,30,.97),rgba(4,10,17,.96));border:1px solid rgba(121,230,255,.5);box-shadow:0 18px 50px #0009,0 0 24px rgba(121,230,255,.12);pointer-events:none;display:none;z-index:5}
-.card.on{display:block}.card.pinned{pointer-events:auto}.card-close{position:absolute;right:7px;top:4px;border:0;background:transparent;color:#7d99a6;font-size:18px;line-height:1;padding:0;pointer-events:auto}.card-close:hover{color:var(--cyan)}.card h3{margin:0 0 5px;font-size:14px;line-height:1.35;font-weight:600;color:#f4ead8}.card .meta{font-size:10px;color:#8d98aa;margin:0 0 7px}.card p{margin:0;font-size:11px;color:#b5ac9c;max-height:64px;overflow:hidden}.card .src{font-size:10px;color:var(--gold);display:block;margin-top:8px}
+.card.on{display:block}.card.pinned{pointer-events:auto;left:34px!important;top:104px!important;width:282px;background:linear-gradient(180deg,rgba(7,17,28,.985),rgba(3,8,14,.985))}.card-close{position:absolute;right:7px;top:4px;border:0;background:transparent;color:#7d99a6;font-size:18px;line-height:1;padding:0;pointer-events:auto}.card-close:hover{color:var(--cyan)}.card h3{margin:0 0 5px;font-size:14px;line-height:1.35;font-weight:600;color:#f4ead8}.card .meta{font-size:10px;color:#8d98aa;margin:0 0 7px}.card p{margin:0;font-size:11px;color:#b5ac9c;max-height:64px;overflow:hidden}.card .src{font-size:10px;color:var(--gold);display:block;margin-top:8px}
 dialog{width:min(430px,calc(100vw - 32px));background:#0d131e;color:var(--ink);border:1px solid #6f5a3a;padding:20px;border-radius:2px;box-shadow:0 30px 90px #000c}dialog::backdrop{background:#02040a9e}dialog h2{margin:0 0 4px;font-size:17px;font-weight:600}dialog p{margin:0 0 16px;color:#8d98aa;font-size:11px}.field{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:center;margin:9px 0}.field label{font-size:11px;color:#b8b1a3}.field input,.field select{width:100%;background:#080d15;border:1px solid #2a3445;color:var(--ink);padding:8px 9px;border-radius:2px;font:inherit;font-size:12px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.dialog-actions button[type=submit]{border-color:var(--gold);color:var(--gold)}
 
 .legend{position:absolute;right:22px;bottom:18px;left:auto;display:flex;gap:12px;flex-wrap:wrap;font-size:9.5px;color:#7d99a6;pointer-events:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2px;text-shadow:0 0 8px #000}.legend i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:4px;vertical-align:1px}
-@media(max-width:900px){aside{left:0;right:0;top:auto;bottom:0;width:auto;height:38vh;transform:translateY(102%);border-left:0;border-top:1px solid var(--line)}aside.open{transform:none}.legend{bottom:12px;right:12px;font-size:9px;max-width:55vw}.axis-key{display:none}.hint{display:none}.origin-tag{left:12px;bottom:44px;max-width:180px}}
+@media(max-width:900px){aside{left:0;right:0;top:auto;bottom:0;width:auto;height:38vh;transform:translateY(102%);border-left:0;border-top:1px solid var(--line)}aside.open{transform:none}.legend{bottom:12px;right:12px;font-size:9px;max-width:55vw}.axis-key{display:none}.hint{display:none}.origin-tag{left:12px;bottom:44px;max-width:180px}.card.pinned{left:12px!important;top:10px!important;width:calc(100% - 24px)!important;max-height:42vh;overflow:auto}}
 </style>
 </head>
 <body>
@@ -206,7 +206,13 @@ function draw(){
   }
   ctx.globalAlpha=1;
   drawOriginMark();
-  if(pinned){const p=positions.find(d=>d.e.id===pinned),el=document.getElementById('card');if(p&&el.classList.contains('on'))placeCard(el,p.x,p.y);}
+  if(pinned){
+    const p=positions.find(d=>d.e.id===pinned),el=document.getElementById('card');
+    if(p&&el.classList.contains('on')){
+      ctx.save();ctx.strokeStyle='rgba(121,230,255,.24)';ctx.lineWidth=.7;ctx.setLineDash([]);
+      ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(el.offsetLeft+el.offsetWidth,el.offsetTop+18);ctx.stroke();ctx.restore();
+    }
+  }
 }
 function nearest(x,y){
   let best=null,bd=14;
@@ -228,7 +234,7 @@ function card(e,c,x,y,isPinned=false){
   const bearing=c.located&&c.bearing!=null?c.bearing.toFixed(1)+'°':'—';
   const coords=e.point?`${e.point.lat.toFixed(2)}°, ${e.point.lon.toFixed(2)}°`:'仅时间定位';
   el.innerHTML=`<button class="card-close" id="card-close" aria-label="关闭">×</button><h3>${escapeHTML(e.title)}</h3><p class="meta">${escapeHTML(year)} · ${catName[e.category]||e.category} · ${dist} · ${bearing}</p><p class="meta">${escapeHTML(e.place||'地点未注明')} · ${coords}</p><p>${escapeHTML(e.note||'')}</p>`;
-  el.classList.toggle('pinned',isPinned);el.classList.add('on');placeCard(el,x,y);
+  el.classList.toggle('pinned',isPinned);el.classList.add('on');if(!isPinned)placeCard(el,x,y);
 }
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function setHover(id){hovered=id||null;draw();highlightCatalog();}
