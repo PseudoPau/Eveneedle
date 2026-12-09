@@ -107,11 +107,11 @@ try {
   await send('Page.navigate', {url: `${base}?t=${Date.now()}`});
   await waitFor("document.querySelectorAll('#drawing .event-label').length === 51");
 
-  assert.equal(await evaluate("document.querySelectorAll('#drawing .geo-pin, #drawing .time-pin').length"), 520);
-  assert.equal(await evaluate("document.querySelector('#event-count').textContent"), '520 个事件 · 51 个锚点标签');
+  assert.equal(await evaluate("document.querySelectorAll('#drawing .geo-pin, #drawing .time-pin').length"), 551);
+  assert.equal(await evaluate("document.querySelector('#event-count').textContent"), '551 个事件 · 51 个锚点标签');
   assert.equal(await evaluate("document.querySelector('#origin-date').textContent"), '2026-12-08');
   assert.ok(Number(await evaluate("document.querySelector('#drawing').dataset.yaw")) !== 0);
-  console.log('PASS initial render: 51 anchor labels, 520 pins, equal-disk cylinder and year-zero dial');
+  console.log('PASS initial render: 51 anchor labels, 551 pins, equal-disk cylinder and year-zero dial');
 
   await evaluate("document.querySelector('#lens-toggle').click()");
   await waitFor("document.querySelector('.lens-copy') !== null");

@@ -3,12 +3,15 @@
 // A year-only record means a year, not an invented January 1. Negative years use astronomical numbering.
 import { extraEvents } from './extras.js';
 import { textbookEvents } from './textbook.js';
+import { contemporaryEvents } from './contemporary.js';
 export const categories = {
   cosmos: {name:'宇宙', color:'#7954a0'},
   earth: {name:'地球与生命', color:'#3b7869'},
   culture: {name:'聚落与文化', color:'#225b91'},
   history: {name:'社会与历史', color:'#b83c61'},
   science: {name:'科学与技术', color:'#c45524'},
+  technology: {name:'科技', color:'#2f8f9d'},
+  finance: {name:'金融', color:'#c9a227'},
   personal: {name:'我的事件', color:'#272923'},
 };
 const record = (id,title,time,category,place,point,note,source,authority,precision='年；地点为近似参考点') =>
@@ -125,7 +128,7 @@ const threadMap = {
   'ligo': ['science', 'cosmos', 'americas'],
 };
 const curatedIds = new Set(curated.map(e => e.id));
-export const events = [...curated, ...extraEvents.map(({ time, ...e }) => ({ ...e, ...time })), ...textbookEvents].map(e => ({ ...e, anchor: curatedIds.has(e.id) }));
+export const events = [...curated, ...extraEvents.map(({ time, ...e }) => ({ ...e, ...time })), ...textbookEvents, ...contemporaryEvents].map(e => ({ ...e, anchor: curatedIds.has(e.id) }));
 for (const e of events) {
   const threads = e.threads?.length ? e.threads : (threadMap[e.id] || []);
   e.threads = Object.freeze(threads);

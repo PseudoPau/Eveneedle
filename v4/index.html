@@ -80,8 +80,8 @@ dialog{width:min(430px,calc(100vw - 32px));background:#0d131e;color:var(--ink);b
 </main>
 <script type="module">
 import {coordinates,eventDistanceScale,DEFAULT_ORIGIN,eventYear,orbitPoint,project,axisPoint,radialPoint,timeline,ANCIENT_LEN,MODERN_LEN,TOP_YEAR,yearOf} from '../src/model.js';
-const palette={cosmos:'#b69cff',earth:'#57c6a0',culture:'#6ea8ff',history:'#e0526a',science:'#ff9a55',personal:'#f0c674'};
-const catName={cosmos:'宇宙',earth:'地球与生命',culture:'聚落与文化',history:'社会与历史',science:'科学技术',personal:'我的事件'};
+const palette={cosmos:'#b69cff',earth:'#57c6a0',culture:'#6ea8ff',history:'#e0526a',science:'#ff9a55',technology:'#5ad2c0',finance:'#f0c674',personal:'#f0c674'};
+const catName={cosmos:'宇宙',earth:'地球与生命',culture:'聚落与文化',history:'社会与历史',science:'科学技术',technology:'科技',finance:'金融',personal:'我的事件'};
 const regionPalette={europe:'#6ea8ff',asia:'#e0526a',americas:'#57c6a0',africa:'#ff9a55','middle-east':'#b69cff',oceania:'#f0c674',other:'#d7c29b'};
 const regionName={europe:'欧洲',asia:'亚洲',americas:'美洲',africa:'非洲','middle-east':'中东',oceania:'大洋洲',other:'其他'};
 const regionOf=e=>{const p=e.point;if(!p)return 'other';const {lat,lon}=p;if(25<=lon&&lon<=65&&12<=lat&&lat<=42)return 'middle-east';if(-25<=lon&&lon<=45&&35<=lat&&lat<=72)return 'europe';if(-20<=lon&&lon<=55&&-35<=lat&&lat<=37)return 'africa';if(45<=lon&&lon<=180&&-10<=lat&&lat<=80)return 'asia';if(-170<=lon&&lon<=-30&&-60<=lat&&lat<=75)return 'americas';if(110<=lon&&lon<=180&&-50<=lat&&lat<=0)return 'oceania';return 'other';};

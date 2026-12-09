@@ -114,16 +114,16 @@ test('time-only events sit on the axis and never acquire a fake bearing', () => 
 });
 
 test('every event has a time, a source and relationship threads', () => {
-  assert.equal(events.length, 520);
+  assert.equal(events.length, 551);
   assert.equal(events.filter(e => e.anchor).length, 51);
-  assert.equal(events.filter(e => !e.anchor).length, 469);
+  assert.equal(events.filter(e => !e.anchor).length, 500);
   assert.equal(new Set(events.map(e => e.id)).size, events.length);
   assert.ok(THREAD_NAMES.length > 8);
   for (const e of events) {
     for (const key of ['id', 'title', 'category', 'place', 'note', 'source', 'authority', 'precision']) {
       assert.ok(typeof e[key] === 'string' && e[key].trim(), `${e.id}: ${key}`);
     }
-    assert.ok(['cosmos', 'earth', 'culture', 'history', 'science', 'personal'].includes(e.category), e.id);
+    assert.ok(['cosmos', 'earth', 'culture', 'history', 'science', 'technology', 'finance', 'personal'].includes(e.category), e.id);
     assert.equal(['age', 'year', 'date'].filter(k => e[k] != null).length, 1, e.id);
     assert.equal(new URL(e.source).protocol, 'https:', e.id);
     assert.ok(Array.isArray(e.threads) && e.threads.length > 0, e.id);
@@ -225,7 +225,7 @@ test('selecting an event keeps its annotation pressed and exports the same data'
   assert.ok(svg.startsWith('<svg '));
   assert.ok(svg.endsWith('</svg>'));
   assert.ok(svg.includes('Eveneedle · 以此刻为原点'));
-  assert.ok(svg.includes('520 个事件'));
+  assert.ok(svg.includes('551 个事件'));
   assert.ok(svg.includes('等大时间盘'));
   assert.equal((svg.match(/class="event-label/g) || []).length, events.filter(e => e.anchor).length);
 });
