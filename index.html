@@ -206,6 +206,7 @@ function draw(){
   }
   ctx.globalAlpha=1;
   drawOriginMark();
+  if(pinned){const p=positions.find(d=>d.e.id===pinned),el=document.getElementById('card');if(p&&el.classList.contains('on'))placeCard(el,p.x,p.y);}
 }
 function nearest(x,y){
   let best=null,bd=14;
