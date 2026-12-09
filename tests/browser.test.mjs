@@ -104,19 +104,19 @@ try {
   await send('Log.enable');
   await send('Emulation.setDeviceMetricsOverride', {width: 1600, height: 1200, deviceScaleFactor: 1, mobile: false});
   await send('Page.navigate', {url: `${base}?t=${Date.now()}`});
-  await waitFor("document.querySelectorAll('.row').length === 551");
+  await waitFor("document.querySelectorAll('.row').length === 10000");
 
   assert.equal(await evaluate("document.querySelector('#sky').tagName"), 'CANVAS');
   assert.equal(await evaluate("document.querySelector('#catalog').classList.contains('open')"), false);
   assert.equal(await evaluate("document.querySelector('#catalog-toggle').getAttribute('aria-expanded')"), 'false');
   assert.ok((await evaluate("document.querySelector('#legend').innerText")).includes('科技 16'));
   assert.ok((await evaluate("document.querySelector('#legend').innerText")).includes('金融 15'));
-  console.log('PASS initial render: 551 events, canvas starfield, catalog collapsed');
+  console.log('PASS initial render: 10000 events, canvas starfield, catalog collapsed');
 
   await evaluate("document.querySelector('#catalog-toggle').click()");
   await waitFor("document.querySelector('#catalog').classList.contains('open')");
-  assert.equal(await evaluate("document.querySelectorAll('.row').length"), 551);
-  console.log('PASS catalog opens with all 551 rows');
+  assert.equal(await evaluate("document.querySelectorAll('.row').length"), 10000);
+  console.log('PASS catalog opens with all 10000 rows');
 
   await evaluate("document.querySelector('.row').dispatchEvent(new MouseEvent('mouseenter',{bubbles:true}))");
   await new Promise(resolve => setTimeout(resolve, 300));

@@ -2,10 +2,11 @@
 
 ## 收录范围
 
-当前收录 551 个事件，从宇宙大爆炸到 2026 年，覆盖七类：
+当前收录 10,000 个事件，从宇宙大爆炸到 2026 年，覆盖七类：
 
 - **51 个手工锚点**：`src/events.js`，逐项来源、说明、精度和叙事线；侧面标签只标这 51 个。
-- **449 个自动填充点**：`src/extras.js`，由 DBpedia 与 Wikidata 的带日期/坐标事件条目生成，用来填充现代段；标题优先中文，日期与坐标来自条目。
+- **9,449 个 Wikidata 扩展事件**：`src/world-events.js`，覆盖战争、条约、选举、革命、抗议、地震、饥荒和疫情。
+- **449 个自动填充点**：`src/extras.js`，由 DBpedia 与 Wikidata 的带日期/坐标事件条目生成。
 - **20 个第一批教科书填充点**：`src/textbook.js`，补东亚、美洲、非洲、中东和科学史；`anchor:false`。
 - **31 个科技 / 金融新闻点**：`src/contemporary.js`，集中在 19 世纪至今；`anchor:false`。
 
@@ -27,7 +28,7 @@
 | `science` | 科学与技术 | `#c45524` |
 | `personal` | 我的事件 | `#272923`（保留给本地扩展） |
 
-这是 551 个事件的第一版，后续继续扩充。收录标准是：跨时代叙事中有辨识度、能给出可核查来源、在时间或地点上能说明一个变化。
+这是 10,000 个事件的第一版，后续继续扩充。收录标准是：跨时代叙事中有辨识度、能给出可核查来源、在时间或地点上能说明一个变化。
 
 ## 时间字段
 
@@ -63,7 +64,7 @@ maxDistance = ceil(当前所有事件的最大地表距离 / 500) × 500
 r = WORLD_RADIUS × 地表大圆距离 / maxDistance
 ```
 
-当前 551 个事件的最大距离约 18,500 km（默认安娜堡原点；改原点会重算）。最远事件因此落在盘边，不会留出一大圈空白。盘上的距离环是 `25% / 50% / 75% / 100%` 的最大距离；真实公里数保留在 `distance`、详情面板和悬停卡里。
+当前 10,000 个事件的最大距离约 18,500 km（默认安娜堡原点；改原点会重算）。最远事件因此落在盘边，不会留出一大圈空白。盘上的距离环是 `25% / 50% / 75% / 100%` 的最大距离；真实公里数保留在 `distance`、详情面板和悬停卡里。
 
 ## 关系线
 
@@ -110,6 +111,6 @@ npm test
 ## 数据文件
 
 - `src/events.js`：51 个手工锚点、来源、关系线，人工维护；合并 `src/extras.js` 后导出 `events`。
-- `src/extras.js`：449 个自动填充点；`src/textbook.js`：20 个教科书填充点；`src/contemporary.js`：31 个科技/金融填充点；字段结构与锚点一致，`anchor:false`。
-- `events.json`：构建产物，schema 为 `eveneedle-events-v1`，包含 `origin`、全部 551 个事件、threads 和 `anchor` 标记，供下载与外部复用。
+- `src/world-events.js`：9,449 个 Wikidata 扩展事件；`src/extras.js`：449 个自动填充点；`src/textbook.js`：20 个教科书填充点；`src/contemporary.js`：31 个科技/金融填充点；字段结构与锚点一致，`anchor:false`。
+- `events.json`：构建产物，schema 为 `eveneedle-events-v1`，包含 `origin`、全部 10,000 个事件、threads 和 `anchor` 标记，供下载与外部复用。
 - `eveneedle.svg`：默认视角的静态矢量快照，带完整事件的 `<metadata>`。
