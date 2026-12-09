@@ -44,6 +44,20 @@ dialog{width:min(430px,calc(100vw - 32px));background:#0d131e;color:var(--ink);b
 
 .legend{position:absolute;right:22px;bottom:18px;left:auto;display:flex;gap:12px;flex-wrap:wrap;font-size:9.5px;color:#7d99a6;pointer-events:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2px;text-shadow:0 0 8px #000}.legend i{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:4px;vertical-align:1px}
 @media(max-width:900px){aside{left:0;right:0;top:auto;bottom:0;width:auto;height:38vh;transform:translateY(102%);border-left:0;border-top:1px solid var(--line)}aside.open{transform:none}.legend{bottom:12px;right:12px;font-size:9px;max-width:55vw}.axis-key{display:none}.hint{display:none}.origin-tag{left:12px;bottom:44px;max-width:180px}.card.pinned{left:12px!important;top:10px!important;width:calc(100% - 24px)!important;max-height:42vh;overflow:auto}}
+
+#field-sky{position:absolute;inset:0;width:100%;height:100%;display:none;touch-action:none;cursor:crosshair;z-index:1}
+body.field-mode #sky,body.field-mode .hud,body.field-mode .origin-tag,body.field-mode .axis-key,body.field-mode .legend,body.field-mode .hint,body.field-mode #card,body.field-mode aside{display:none!important}
+body.field-mode #field-sky{display:block}
+body.field-mode header{display:none!important}body.field-mode main{height:100vh}
+body.field-mode header{background:linear-gradient(90deg,rgba(2,6,11,.88),rgba(5,12,20,.72));border-bottom-color:rgba(121,230,255,.25)}
+.field-ui{position:absolute;inset:0;display:none;pointer-events:none;z-index:3;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+body.field-mode .field-ui{display:block}
+.field-top{position:absolute;left:26px;top:20px;color:#83b8c6;font-size:10px;letter-spacing:1.4px;line-height:1.8}.field-top b{color:#79e6ff;font-weight:500}
+.field-reticle{position:absolute;left:50%;top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border:1px solid rgba(121,230,255,.55);border-radius:50%;box-shadow:0 0 18px rgba(121,230,255,.25)}.field-reticle::before,.field-reticle::after{content:'';position:absolute;background:rgba(121,230,255,.65)}.field-reticle::before{left:8px;top:-5px;width:1px;height:28px}.field-reticle::after{left:-5px;top:8px;width:28px;height:1px}
+.field-help{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);color:#66818f;font-size:10px;letter-spacing:.5px;white-space:nowrap}.field-help b{color:#9bc8d4;font-weight:500}
+.field-card{position:absolute;left:34px;top:110px;width:286px;background:linear-gradient(180deg,rgba(5,14,24,.97),rgba(2,7,13,.97));border:1px solid rgba(121,230,255,.5);box-shadow:0 18px 60px #000b,0 0 28px rgba(121,230,255,.12);padding:14px 15px;display:none;pointer-events:auto}.field-card.on{display:block}.field-card h3{margin:0 30px 6px 0;font-size:15px;line-height:1.35;color:#f2ead8}.field-card p{margin:0 0 7px;font-size:10px;color:#8ea6b1;line-height:1.55}.field-card .note{color:#b7b1a4;font-size:11px}.field-card .close{position:absolute;right:8px;top:6px;border:0;background:transparent;color:#78909a;font-size:20px;padding:0;cursor:pointer}.field-card .close:hover{color:#79e6ff}
+.field-exit{position:absolute;right:24px;top:20px;pointer-events:auto}
+@media(max-width:900px){.field-card{left:12px;right:12px;top:64px;width:auto}.field-top{left:14px;top:14px;font-size:9px}.field-help{font-size:9px;bottom:12px}.field-exit{right:14px;top:14px}}
 </style>
 </head>
 <body>
@@ -53,13 +67,22 @@ dialog{width:min(430px,calc(100vw - 32px));background:#0d131e;color:var(--ink);b
     <button id="color-mode">按地区着色</button>
     <button id="catalog-toggle" aria-expanded="false">目录</button>
     <button id="origin-edit">修改原点</button>
+    <button id="field-toggle">沉浸</button>
     <button id="reset">复位视角</button>
   </div>
 </header>
 <main>
   <section class="stage">
     <canvas id="sky" aria-label="事件星空；拖动旋转，双指缩放，点击查看事件"></canvas>
+    <canvas id="field-sky" aria-label="第一人称星海；拖动转头，滚轮推进，点击锁定事件"></canvas>
     <div class="hud" aria-hidden="true"><div class="hud-grid"></div><div class="hud-scan"></div><div class="hud-vignette"></div><div class="hud-corners"><i></i><i></i><i></i><i></i></div></div>
+    <div class="field-ui" id="field-ui">
+      <div class="field-top"><b>FIELD / DEEP STAR SEA</b><br><span id="field-status">10,000 EVENTS · OBSERVER / ANN ARBOR · 42.28°, -83.74°</span><br><span id="field-lod">LOD / --</span></div>
+      <div class="field-reticle"></div>
+      <div class="field-card" id="field-card"><button class="close" id="field-card-close" aria-label="关闭">×</button><h3 id="field-card-title"></h3><p id="field-card-meta"></p><p class="note" id="field-card-note"></p></div>
+      <div class="field-help">拖动 <b>转头</b> · 滚轮 / 双指 <b>推进</b> · 点击 <b>锁定</b> · <b>ESC</b> 返回</div>
+      <button class="field-exit" id="field-exit">← 返回星图</button>
+    </div>
     <button id="origin-tag" class="origin-tag" type="button" aria-label="修改观察原点"><b>原点 / ORIGIN</b><span id="origin-name">Ann Arbor</span><small id="origin-coord">42.28°, -83.74°</small></button>
     <div class="axis-key"><b>t</b> ↓ 远古 · ↑ 2026<br><b>粗细</b> 远古短粗 · 现代长细<br><b>0</b> 公元 0 年刻度<br><span class="lod-readout" id="lod-readout">LOD / --</span></div>
     <div class="legend" id="legend"></div>
@@ -80,7 +103,7 @@ dialog{width:min(430px,calc(100vw - 32px));background:#0d131e;color:var(--ink);b
 </dialog>
 </main>
 <script type="module">
-import {coordinates,eventDistanceScale,DEFAULT_ORIGIN,eventYear,orbitPoint,project,axisPoint,radialPoint,timeline,ANCIENT_LEN,MODERN_LEN,TOP_YEAR,yearOf} from './src/model.js';
+import {coordinates,eventDistanceScale,DEFAULT_ORIGIN,eventYear,orbitPoint,project,axisPoint,radialPoint,timeline,ANCIENT_LEN,MODERN_LEN,TOP_YEAR,AXIS,yearOf} from './src/model.js';
 const palette={cosmos:'#b69cff',earth:'#57c6a0',culture:'#6ea8ff',history:'#e0526a',science:'#ff9a55',technology:'#5ad2c0',finance:'#f0c674',personal:'#f0c674'};
 const catName={cosmos:'宇宙',earth:'地球与生命',culture:'聚落与文化',history:'社会与历史',science:'科学技术',technology:'科技',finance:'金融',personal:'我的事件'};
 const regionPalette={europe:'#6ea8ff',asia:'#e0526a',americas:'#57c6a0',africa:'#ff9a55','middle-east':'#b69cff',oceania:'#f0c674',other:'#d7c29b'};
@@ -352,6 +375,115 @@ document.getElementById('origin-form').addEventListener('submit',e=>{
   document.getElementById('origin-coord').textContent=`${lat.toFixed(2)}°, ${lon.toFixed(2)}°`;
   dlg.close();layout();draw();
 });
+
+// ---- V5 FIELD MODE: first-person perspective through the same event cloud ----
+const fieldCanvas=document.getElementById('field-sky'),fctx=fieldCanvas.getContext('2d');
+let fWorld=[];
+function fBuildWorld(){fWorld=allEvents.map(e=>{const c=coordinates(e,origin,maxDistance);return {e,c,p:c.position};});}
+fBuildWorld();
+let fW=0,fH=0,fYaw=-.32,fPitch=.02,fTravel=0,fSelected=null,fPointers=new Map(),fPinch=null;
+const vec=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit=a=>mul(a,1/(Math.hypot(...a)||1));
+const F0=AXIS,U0=unit(cross(unit(cross(F0,[0,1,0])),F0));
+function fBasis(){
+  let f=unit(vec(mul(F0,Math.cos(fYaw)),mul(unit(cross(F0,U0)),Math.sin(fYaw))));
+  let r=unit(cross(f,U0));let u=unit(cross(r,f));
+  const f2=unit(vec(mul(f,Math.cos(fPitch)),mul(u,Math.sin(fPitch))));
+  return {f:f2,r,u:unit(cross(r,f2))};
+}
+function fResize(){
+  const r=fieldCanvas.getBoundingClientRect();fW=r.width;fH=r.height;const d=Math.min(2,devicePixelRatio||1);
+  fieldCanvas.width=Math.round(fW*d);fieldCanvas.height=Math.round(fH*d);fctx.setTransform(d,0,0,d,0,0);
+}
+function fProject(p,b,cam){
+  const d=[p[0]-cam[0],p[1]-cam[1],p[2]-cam[2]],z=dot(d,b.f);
+  if(z<10)return null;
+  const focal=fH*.92,x=dot(d,b.r),y=dot(d,b.u);
+  return {x:fW/2+x/z*focal,y:fH/2-y/z*focal,z,scale:focal/z};
+}
+function fNearest(x,y,list){let best=null,bd=18;for(const d of list){const q=Math.hypot(d.x-x,d.y-y);if(q<bd){bd=q;best=d;}}return best;}
+function fClearCard(){fSelected=null;document.getElementById('field-card').classList.remove('on');fieldDraw();}
+function fShowCard(d){
+  if(!d)return;fSelected=d.e.id;const e=d.e,c=coordinates(e,origin,maxDistance);
+  document.getElementById('field-card-title').textContent=e.title;
+  document.getElementById('field-card-meta').textContent=`${eventYear(e)} · ${catName[e.category]||e.category} · ${c.located?Math.round(c.distance).toLocaleString('zh-CN')+' km':'仅时间'} · ${c.located&&c.bearing!=null?c.bearing.toFixed(1)+'°':'—'}`;
+  document.getElementById('field-card-note').textContent=`${e.place||'地点未注明'} · ${e.point?e.point.lat.toFixed(2)+'°, '+e.point.lon.toFixed(2)+'°':''} ${e.note||''}`;
+  document.getElementById('field-card').classList.add('on');fieldDraw();
+}
+function fieldDraw(){
+  fResize();fctx.clearRect(0,0,fW,fH);
+  const b=fBasis(),cam=vec(axisPoint(0),mul(b.f,fTravel));
+  // deep field atmosphere
+  const gr=fctx.createRadialGradient(fW*.55,fH*.48,0,fW*.55,fH*.48,Math.max(fW,fH)*.62);
+  gr.addColorStop(0,'rgba(30,76,112,.12)');gr.addColorStop(.55,'rgba(12,32,58,.055)');gr.addColorStop(1,'rgba(0,0,0,0)');
+  fctx.fillStyle=gr;fctx.fillRect(0,0,fW,fH);
+  // the time thread, seen from inside
+  const segs=[];for(let i=0;i<=80;i++){const s=-ANCIENT_LEN+(ANCIENT_LEN+MODERN_LEN)*i/80;const q=fProject(axisPoint(s),b,cam);if(q)segs.push(q);}
+  fctx.save();fctx.globalCompositeOperation='lighter';fctx.strokeStyle='rgba(240,198,116,.42)';fctx.lineWidth=1.2;fctx.shadowColor='#e8b86d';fctx.shadowBlur=10;
+  for(let i=1;i<segs.length;i++){if(Math.abs(segs[i].x-segs[i-1].x)+Math.abs(segs[i].y-segs[i-1].y)>fW)continue;fctx.beginPath();fctx.moveTo(segs[i-1].x,segs[i-1].y);fctx.lineTo(segs[i].x,segs[i].y);fctx.stroke();}
+  fctx.restore();
+  if(segs.length){const end=segs[segs.length-1];fctx.fillStyle='rgba(240,198,116,.9)';fctx.font='600 11px ui-monospace,Menlo,monospace';fctx.fillText('2026 →',end.x+8,end.y-6);}
+  // stars with screen-space LOD + depth fog
+  const lodCell=3.4,occ=new Set(),visible=[];
+  const all=fWorld.map(d=>{const q=fProject(d.p,b,cam);return q?{...d,...q}:null}).filter(Boolean).sort((a,b)=>a.z-b.z);
+  fctx.save();fctx.globalCompositeOperation='lighter';
+  for(const d of all){
+    const hot=d.e.id===fSelected;
+    const key=Math.floor(d.x/lodCell)+':'+Math.floor(d.y/lodCell);
+    if(!hot&&!d.e.anchor&&occ.has(key))continue;if(!hot&&!d.e.anchor)occ.add(key);
+    visible.push(d);
+    const c=colorMode==='region'?(regionPalette[regionOf(d.e)]||'#d7c29b'):(palette[d.e.category]||'#d7c29b');
+    const fog=Math.max(.12,Math.min(1,1-(d.z-80)/1700));
+    const size=Math.max(.35,Math.min(4.2,(d.e.anchor?2.2:0.9)*Math.min(1.8,220/d.z)));
+    fctx.globalAlpha=(hot?1:fog*.62);fctx.beginPath();fctx.arc(d.x,d.y,size,0,Math.PI*2);fctx.fillStyle=hot?'#fff':c;fctx.shadowColor=c;fctx.shadowBlur=(hot||d.e.anchor)?(hot?20:7):0;fctx.fill();fctx.shadowBlur=0;
+  }
+  fctx.restore();
+  // selected reticle line from the observer, and the pinned card anchor
+  const focusId=fSelected;
+  const rel=focusId?relatedIds(focusId):new Set();
+  if(focusId){const a=all.find(d=>d.e.id===focusId);if(a){fctx.save();fctx.strokeStyle='rgba(121,230,255,.5)';fctx.lineWidth=.8;fctx.setLineDash([3,5]);fctx.beginPath();fctx.moveTo(fW/2,fH/2);fctx.lineTo(a.x,a.y);fctx.stroke();
+    for(const id of [...rel].slice(0,18)){const q=all.find(d=>d.e.id===id);if(q){fctx.beginPath();fctx.moveTo(a.x,a.y);fctx.lineTo(q.x,q.y);fctx.stroke();}}
+    fctx.restore();fctx.strokeStyle='rgba(121,230,255,.7)';fctx.lineWidth=1;fctx.beginPath();fctx.arc(a.x,a.y,9,0,Math.PI*2);fctx.stroke();}}
+  fctx.globalAlpha=1;
+  document.getElementById('field-lod').textContent=`LOD / ${visible.length.toLocaleString('zh-CN')} visible`;
+  fieldCanvas.dataset.visible=String(visible.length);fieldCanvas.dataset.selected=fSelected||'';fieldCanvas.dataset.yaw=fYaw.toFixed(3);fieldCanvas.dataset.travel=fTravel.toFixed(1);
+  window.__fieldVisible=visible;
+}
+function fieldSet(active){
+  document.body.classList.toggle('field-mode',active);
+  document.getElementById('field-toggle').textContent=active?'返回星图':'沉浸';
+  if(active){fBuildWorld();fResize();fieldDraw();}else{fieldClearTimeout();resize();draw();}
+}
+function fieldClearTimeout(){if(fSelected){fSelected=null;document.getElementById('field-card').classList.remove('on');}}
+document.getElementById('field-toggle').addEventListener('click',()=>fieldSet(!document.body.classList.contains('field-mode')));
+document.getElementById('field-exit').addEventListener('click',()=>fieldSet(false));
+document.getElementById('field-card-close').addEventListener('click',fClearCard);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('field-mode'))fieldSet(false);});
+fieldCanvas.addEventListener('pointerdown',e=>{
+  fieldCanvas.setPointerCapture(e.pointerId);fPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(fPointers.size===1){fDrag={x:e.clientX,y:e.clientY,yaw:fYaw,pitch:fPitch};fMoved=false;fPinch=null;}
+  else if(fPointers.size===2){fDrag=null;fMoved=true;const [a,b]=[...fPointers.values()];fPinch={dist:Math.hypot(a.x-b.x,a.y-b.y)||1,travel:fTravel};}
+});
+let fDrag=null,fMoved=false;
+fieldCanvas.addEventListener('pointermove',e=>{
+  if(fPointers.has(e.pointerId))fPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(fPinch&&fPointers.size>=2){const [a,b]=[...fPointers.values()],dist=Math.hypot(a.x-b.x,a.y-b.y)||1;fTravel=Math.max(-180,Math.min(380,fPinch.travel+(dist-fPinch.dist)*.55));fieldDraw();return;}
+  if(fDrag){const dx=e.clientX-fDrag.x,dy=e.clientY-fDrag.y;if(Math.hypot(dx,dy)>3)fMoved=true;if(fMoved){fYaw=fDrag.yaw+dx*.006;fPitch=Math.max(-1.05,Math.min(1.05,fDrag.pitch+dy*.004));fieldDraw();}return;}
+  if(document.body.classList.contains('field-mode')){const r=fieldCanvas.getBoundingClientRect(),n=fNearest(e.clientX-r.left,e.clientY-r.top,window.__fieldVisible||[]);fieldCanvas.style.cursor=n?'pointer':'crosshair';}
+});
+fieldCanvas.addEventListener('pointerup',e=>{
+  fPointers.delete(e.pointerId);if(fPointers.size<2)fPinch=null;
+  if(fPointers.size===1){const p=[...fPointers.values()][0];fDrag={x:p.x,y:p.y,yaw:fYaw,pitch:fPitch};fMoved=true;return;}
+  if(fPointers.size===0){if(!fMoved){const r=fieldCanvas.getBoundingClientRect(),n=fNearest(e.clientX-r.left,e.clientY-r.top,window.__fieldVisible||[]);if(n)fShowCard(n);else fClearCard();}fDrag=null;}
+});
+fieldCanvas.addEventListener('pointercancel',e=>{fPointers.delete(e.pointerId);fPinch=null;fDrag=null;});
+fieldCanvas.addEventListener('wheel',e=>{e.preventDefault();if(!document.body.classList.contains('field-mode'))return;fTravel=Math.max(-180,Math.min(380,fTravel-Math.max(-100,Math.min(100,e.deltaY))*.35));fieldDraw();},{passive:false});
+window.addEventListener('resize',()=>{if(document.body.classList.contains('field-mode'))fieldDraw();});
+if(new URLSearchParams(location.search).get('field')==='1')fieldSet(true);
+
 window.addEventListener('resize',resize);
 resize();renderCatalog();
 </script>

@@ -153,6 +153,28 @@ try {
   assert.equal(await evaluate("document.querySelector('#origin-dialog').open"), false);
   console.log('PASS editable origin dialog');
 
+  await evaluate("document.querySelector('#field-toggle').click()");
+  await waitFor("document.body.classList.contains('field-mode')");
+  await waitFor("Number(document.querySelector('#field-sky').dataset.visible) > 0");
+  const fieldVisible = Number(await evaluate("document.querySelector('#field-sky').dataset.visible"));
+  assert.ok(fieldVisible > 0 && fieldVisible < 10000);
+  const yawBefore = await evaluate("document.querySelector('#field-sky').dataset.yaw");
+  await send('Input.dispatchMouseEvent', {type: 'mousePressed', x: 800, y: 600, button: 'left', buttons: 1, clickCount: 1});
+  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 900, y: 600, buttons: 1});
+  await send('Input.dispatchMouseEvent', {type: 'mouseReleased', x: 900, y: 600, button: 'left', buttons: 0, clickCount: 1});
+  await new Promise(resolve => setTimeout(resolve, 300));
+  assert.notEqual(await evaluate("document.querySelector('#field-sky').dataset.yaw"), yawBefore);
+  const point = await evaluate("(()=>{const p=window.__fieldVisible.find(q=>q.x>300&&q.x<1200&&q.y>200&&q.y<900);return p&&{x:p.x,y:p.y}})()");
+  if (point) {
+    await send('Input.dispatchMouseEvent', {type: 'mousePressed', x: point.x, y: point.y, button: 'left', buttons: 1, clickCount: 1});
+    await send('Input.dispatchMouseEvent', {type: 'mouseReleased', x: point.x, y: point.y, button: 'left', buttons: 0, clickCount: 1});
+    await new Promise(resolve => setTimeout(resolve, 200));
+    assert.equal(await evaluate("document.querySelector('#field-card').classList.contains('on')"), true);
+  }
+  await evaluate("document.querySelector('#field-exit').click()");
+  await waitFor("!document.body.classList.contains('field-mode')");
+  console.log('PASS first-person field mode, look and event lock');
+
   await send('Input.dispatchMouseEvent', {type: 'mousePressed', x: 800, y: 700, button: 'left', buttons: 1, clickCount: 1});
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 950, y: 760, buttons: 1});
   await send('Input.dispatchMouseEvent', {type: 'mouseReleased', x: 950, y: 760, button: 'left', buttons: 0, clickCount: 1});
