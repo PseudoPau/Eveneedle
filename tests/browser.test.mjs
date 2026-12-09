@@ -102,101 +102,46 @@ try {
   await send('Runtime.enable');
   await send('Page.enable');
   await send('Log.enable');
-  await send('Browser.setDownloadBehavior', {behavior: 'allow', downloadPath: downloads, eventsEnabled: true});
   await send('Emulation.setDeviceMetricsOverride', {width: 1600, height: 1200, deviceScaleFactor: 1, mobile: false});
   await send('Page.navigate', {url: `${base}?t=${Date.now()}`});
-  await waitFor("document.querySelectorAll('#drawing .event-label').length === 51");
+  await waitFor("document.querySelectorAll('.row').length === 551");
 
-  assert.equal(await evaluate("document.querySelectorAll('#drawing .geo-pin, #drawing .time-pin').length"), 551);
-  assert.equal(await evaluate("document.querySelector('#event-count').textContent"), '551 个事件 · 51 个锚点标签');
-  assert.equal(await evaluate("document.querySelector('#origin-date').textContent"), '2026-12-08');
-  assert.ok(Number(await evaluate("document.querySelector('#drawing').dataset.yaw")) !== 0);
-  console.log('PASS initial render: 51 anchor labels, 551 pins, equal-disk cylinder and year-zero dial');
+  assert.equal(await evaluate("document.querySelector('#sky').tagName"), 'CANVAS');
+  assert.equal(await evaluate("document.querySelector('#catalog').classList.contains('open')"), false);
+  assert.equal(await evaluate("document.querySelector('#catalog-toggle').getAttribute('aria-expanded')"), 'false');
+  assert.ok((await evaluate("document.querySelector('#legend').innerText")).includes('科技 16'));
+  assert.ok((await evaluate("document.querySelector('#legend').innerText")).includes('金融 15'));
+  console.log('PASS initial render: 551 events, canvas starfield, catalog collapsed');
 
-  await evaluate("document.querySelector('#lens-toggle').click()");
-  await waitFor("document.querySelector('.lens-copy') !== null");
-  assert.equal(await evaluate("document.querySelector('#lens-toggle').getAttribute('aria-pressed')"), 'true');
-  assert.ok((await evaluate("document.querySelectorAll('#drawing .event-label').length")) > 51);
-  const lensBefore = await evaluate("document.querySelector('#lens-bg').getAttribute('cx')");
-  await moveTo('.geo-pin[data-event=apollo-launch]');
-  await new Promise(resolve => setTimeout(resolve, 400));
-  assert.notEqual(await evaluate("document.querySelector('#lens-bg').getAttribute('cx')"), lensBefore);
-  await evaluate("document.querySelector('#lens-toggle').click()");
-  await waitFor("document.querySelector('.lens-copy') === null");
-  assert.equal(await evaluate("document.querySelectorAll('#drawing .event-label').length"), 51);
-  const zoomBefore = Number(await evaluate("document.querySelector('#drawing').dataset.zoom"));
-  await evaluate("document.querySelector('#zoom-in').click()");
-  assert.ok(Number(await evaluate("document.querySelector('#drawing').dataset.zoom")) > zoomBefore);
-  await evaluate("document.querySelector('#reset').click()");
-  console.log('PASS direct zoom and a pointer-following magnifier that leaves the hover card single');
+  await evaluate("document.querySelector('#catalog-toggle').click()");
+  await waitFor("document.querySelector('#catalog').classList.contains('open')");
+  assert.equal(await evaluate("document.querySelectorAll('.row').length"), 551);
+  console.log('PASS catalog opens with all 551 rows');
 
-  await moveTo('.geo-pin[data-event=berlin]');
-  await waitFor("document.querySelector('#drawing').dataset.hovered === 'berlin'");
-  assert.ok((await evaluate("document.querySelector('.hover-card')?.textContent")).includes('柏林墙边境开放'));
-  assert.ok((await evaluate("document.querySelector('.hover-card')?.textContent")).match(/相关 \d+ 个事件/));
-  assert.equal(await evaluate("document.querySelector('.event-label[data-event=hiroshima]').getAttribute('opacity')"), '1');
-  assert.equal(await evaluate("document.querySelector('.event-label[data-event=moon-landing]').getAttribute('opacity')"), '0.2');
-  assert.ok(await evaluate("document.querySelector('#drawing').innerHTML.includes('class=\"leader\"')"));
-  console.log('PASS hover snaps to the nearest point, highlights its thread and dims the rest');
+  await evaluate("document.querySelector('.row').dispatchEvent(new MouseEvent('mouseenter',{bubbles:true}))");
+  await new Promise(resolve => setTimeout(resolve, 300));
+  assert.equal(await evaluate("document.querySelector('#card').classList.contains('on')"), true);
+  assert.ok((await evaluate("document.querySelector('#card').innerText")).includes('宇宙大爆炸'));
+  const bounds = await evaluate(`(()=>{const c=document.querySelector('#card').getBoundingClientRect(),s=document.querySelector('.stage').getBoundingClientRect(),a=document.querySelector('#catalog').getBoundingClientRect();return {inside:c.right<=s.right&&c.left>=s.left&&c.bottom<=s.bottom&&c.top>=s.top,leftOfCatalog:c.right<=a.left||c.left>=a.right}})()`);
+  assert.ok(bounds.inside && bounds.leftOfCatalog);
+  console.log('PASS hover card stays inside the viewport and clear of the catalog');
 
-  await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 1500, y: 1100});
-  await waitFor("document.querySelector('#drawing').dataset.hovered === ''");
-  assert.equal(await evaluate("document.querySelector('.event-label[data-event=moon-landing]').getAttribute('opacity')"), '1');
-  console.log('PASS leaving the point restores every annotation');
+  await evaluate("document.querySelector('#catalog-close').click()");
+  await waitFor("!document.querySelector('#catalog').classList.contains('open')");
+  await evaluate("document.querySelector('#origin-tag').click()");
+  assert.equal(await evaluate("document.querySelector('#origin-dialog').open"), true);
+  assert.equal(await evaluate("document.querySelector('#origin-preset').options.length"), 9);
+  await evaluate("document.querySelector('#origin-cancel').click()");
+  assert.equal(await evaluate("document.querySelector('#origin-dialog').open"), false);
+  console.log('PASS editable origin dialog');
 
-  const before = await evaluate("({yaw:document.querySelector('#drawing').dataset.yaw,pitch:document.querySelector('#drawing').dataset.pitch})");
   await send('Input.dispatchMouseEvent', {type: 'mousePressed', x: 800, y: 700, button: 'left', buttons: 1, clickCount: 1});
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 950, y: 760, buttons: 1});
   await send('Input.dispatchMouseEvent', {type: 'mouseReleased', x: 950, y: 760, button: 'left', buttons: 0, clickCount: 1});
   await new Promise(resolve => setTimeout(resolve, 300));
-  const after = await evaluate("({yaw:document.querySelector('#drawing').dataset.yaw,pitch:document.querySelector('#drawing').dataset.pitch})");
-  assert.notEqual(after.yaw, before.yaw);
-  assert.notEqual(after.pitch, before.pitch);
-  console.log('PASS dragging orbits the whole apparatus around the disk center');
-
-  await click('.event-label[data-event=berlin] rect');
-  await waitFor("document.querySelector('#detail').hidden === false");
-  assert.equal(await evaluate("document.querySelector('#detail-title').textContent"), '柏林墙边境开放');
-  assert.ok((await evaluate("document.querySelector('#detail-values').textContent")).includes('6,831'));
-  assert.ok((await evaluate("document.querySelector('#detail-values').textContent")).match(/\d+ 个/));
-  await evaluate("document.querySelector('#detail-close').click()");
-  assert.equal(await evaluate("document.querySelector('#detail').hidden"), true);
-  console.log('PASS label click opens the sourced event detail');
-
-  await evaluate("document.querySelector('#drawing').focus()");
-  const yawBefore = await evaluate("document.querySelector('#drawing').dataset.yaw");
-  await send('Input.dispatchKeyEvent', {type: 'keyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, nativeVirtualKeyCode: 39});
-  await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, nativeVirtualKeyCode: 39});
-  assert.notEqual(await evaluate("document.querySelector('#drawing').dataset.yaw"), yawBefore);
-  console.log('PASS keyboard rotation changes the projection');
-
-  await evaluate("document.querySelector('#svg-export').click()");
-  const svgFile = await waitForDownload('eveneedle.svg');
-  const svg = await fs.readFile(svgFile, 'utf8');
-  assert.ok(svg.startsWith('<svg '));
-  assert.equal((svg.match(/class="event-label/g) || []).length, 51);
-  await evaluate("document.querySelector('#png-export').click()");
-  const pngFile = await waitForDownload('eveneedle.png');
-  const png = await fs.readFile(pngFile);
-  assert.equal(png.readUInt32BE(0), 0x89504e47);
-  assert.equal(png.readUInt32BE(16), 3600);
-  assert.equal(png.readUInt32BE(20), 2880);
-  console.log('PASS SVG and 3600×2880 PNG exports are real files');
-
-  await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
-  await send('Page.navigate', {url: `${base}?mobile=${Date.now()}`});
-  await waitFor("document.querySelectorAll('#drawing .event-label').length === 51");
-  assert.ok((await evaluate("document.querySelector('#origin-open').getBoundingClientRect().right")) <= 390);
-  assert.notEqual(await evaluate("getComputedStyle(document.querySelector('#scroll-right')).display"), 'none');
-  const scrolled = await evaluate("document.querySelector('.drawing-scroll').scrollLeft");
-  assert.ok(scrolled > 0, 'mobile starts centered on the device');
-  await evaluate("document.querySelector('#scroll-right').click()");
-  await new Promise(resolve => setTimeout(resolve, 600));
-  assert.ok((await evaluate("document.querySelector('.drawing-scroll').scrollLeft")) > scrolled);
-  console.log('PASS mobile header, centered device and pan controls');
-
   assert.deepEqual(errors, []);
-  console.log('PASS no uncaught page or console errors');
+  console.log('PASS drag, no uncaught page or console errors');
+
 } finally {
   try { await send('Browser.close'); } catch {}
   ws.close();

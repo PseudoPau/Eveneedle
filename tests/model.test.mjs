@@ -243,13 +243,14 @@ test('age and year labels stay readable at every scale and escape XML', () => {
   assert.equal(clamp(12, 0, 10), 10);
 });
 
-test('the committed build artifacts are current, self-contained and include the relation graph', async () => {
+test('the committed build artifacts are current and expose the V4 data shell', async () => {
   const html = await fs.readFile(path.join(root, 'index.html'), 'utf8');
   const svg = await fs.readFile(path.join(root, 'eveneedle.svg'), 'utf8');
   const json = JSON.parse(await fs.readFile(path.join(root, 'events.json'), 'utf8'));
-  assert.ok(html.includes('<title>Eveneedle · 以此刻为原点</title>'));
+  assert.ok(html.includes('<title>Eveneedle V4 · 暗场星图原型</title>'));
+  assert.ok(html.includes('id="sky"') && html.includes('id="catalog"'));
+  assert.ok(html.includes('./events.json') && html.includes("./src/model.js"));
   assert.ok(!html.includes('/*STYLE*/') && !html.includes('/*SCRIPT*/'));
-  assert.ok(html.includes('id="origin-date"'));
   assert.ok(!/<script[^>]+src=/.test(html));
   assert.equal(json.schema, 'eveneedle-events-v1');
   assert.equal(json.origin.date, EDITION_DATE);
@@ -258,3 +259,4 @@ test('the committed build artifacts are current, self-contained and include the 
   assert.equal((svg.match(/class="event-label/g) || []).length, events.filter(e => e.anchor).length);
   assert.ok(svg.includes('<metadata>'));
 });
+
