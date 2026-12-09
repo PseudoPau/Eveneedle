@@ -2,8 +2,8 @@
   "name": "eveneedle",
   "private": true,
   "type": "module",
-  "version": "4.0.0",
-  "description": "一座斜着的时间装置：暗场星图、等大时间盘、可编辑观察原点；551 个事件。",
+  "version": "4.1.0",
+  "description": "FIELD/MAP 两种视角的事件星图：从此刻望向历史，10,000 个事件。",
   "scripts": {
     "build": "node scripts/build.mjs",
     "pretest": "node scripts/build.mjs",

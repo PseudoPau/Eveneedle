@@ -517,7 +517,8 @@ fieldCanvas.addEventListener('pointerup',e=>{
 fieldCanvas.addEventListener('pointercancel',e=>{fPointers.delete(e.pointerId);fPinch=null;fDrag=null;});
 fieldCanvas.addEventListener('wheel',e=>{e.preventDefault();if(!document.body.classList.contains('field-mode'))return;fTravel=Math.max(-80,Math.min(520,fTravel-Math.max(-100,Math.min(100,e.deltaY))*.35));fieldDraw();},{passive:false});
 window.addEventListener('resize',()=>{if(document.body.classList.contains('field-mode'))fieldDraw();});
-if(new URLSearchParams(location.search).get('field')==='1')fieldSet(true);
+const __startParams=new URLSearchParams(location.search);
+if(__startParams.get('map')!=='1')fieldSet(true);
 
 window.addEventListener('resize',resize);
 resize();renderCatalog();

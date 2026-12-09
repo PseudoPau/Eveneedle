@@ -103,7 +103,7 @@ try {
   await send('Page.enable');
   await send('Log.enable');
   await send('Emulation.setDeviceMetricsOverride', {width: 1600, height: 1200, deviceScaleFactor: 1, mobile: false});
-  await send('Page.navigate', {url: `${base}?t=${Date.now()}`});
+  await send('Page.navigate', {url: `${base}?map=1&t=${Date.now()}`});
   await waitFor("document.querySelectorAll('.row').length === 10000");
 
   assert.equal(await evaluate("document.querySelector('#sky').tagName"), 'CANVAS');
@@ -174,6 +174,11 @@ try {
   await evaluate("document.querySelector('#field-exit').click()");
   await waitFor("!document.body.classList.contains('field-mode')");
   console.log('PASS first-person field mode, look and event lock');
+
+  await send('Page.navigate', {url: `${base}?t=${Date.now()}`});
+  await waitFor("document.body.classList.contains('field-mode')");
+  assert.equal(await evaluate("document.querySelector('#field-sky').dataset.visible") !== undefined, true);
+  console.log('PASS root URL opens directly in FIELD');
 
   await send('Input.dispatchMouseEvent', {type: 'mousePressed', x: 800, y: 700, button: 'left', buttons: 1, clickCount: 1});
   await send('Input.dispatchMouseEvent', {type: 'mouseMoved', x: 950, y: 760, buttons: 1});
