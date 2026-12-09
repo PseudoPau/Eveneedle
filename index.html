@@ -77,7 +77,7 @@ body.field-mode .field-ui{display:block}
     <canvas id="field-sky" aria-label="第一人称星海；拖动转头，滚轮推进，点击锁定事件"></canvas>
     <div class="hud" aria-hidden="true"><div class="hud-grid"></div><div class="hud-scan"></div><div class="hud-vignette"></div><div class="hud-corners"><i></i><i></i><i></i><i></i></div></div>
     <div class="field-ui" id="field-ui">
-      <div class="field-top"><b>FIELD / DEEP STAR SEA</b><br><span id="field-status">10,000 EVENTS · OBSERVER / ANN ARBOR · 42.28°, -83.74°</span><br><span id="field-lod">LOD / --</span></div>
+      <div class="field-top"><b>FIELD / DEEP STAR SEA</b><br><span id="field-status">NOW / 2026 · OBSERVER / ANN ARBOR · 42.28°, -83.74°</span><br><span id="field-lod">LOD / --</span></div>
       <div class="field-reticle"></div>
       <div class="field-card" id="field-card"><button class="close" id="field-card-close" aria-label="关闭">×</button><h3 id="field-card-title"></h3><p id="field-card-meta"></p><p class="note" id="field-card-note"></p></div>
       <div class="field-help">拖动 <b>转头</b> · 滚轮 / 双指 <b>推进</b> · 点击 <b>锁定</b> · <b>ESC</b> 返回</div>
@@ -381,13 +381,16 @@ const fieldCanvas=document.getElementById('field-sky'),fctx=fieldCanvas.getConte
 let fWorld=[];
 function fBuildWorld(){fWorld=allEvents.map(e=>{const c=coordinates(e,origin,maxDistance);return {e,c,p:c.position};});}
 fBuildWorld();
-let fW=0,fH=0,fYaw=-.32,fPitch=.02,fTravel=0,fSelected=null,fPointers=new Map(),fPinch=null;
+let fW=0,fH=0,fYaw=.56,fPitch=-.06,fTravel=0,fSelected=null,fPointers=new Map(),fPinch=null;
 const vec=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
 const mul=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
 const unit=a=>mul(a,1/(Math.hypot(...a)||1));
-const F0=AXIS,U0=unit(cross(unit(cross(F0,[0,1,0])),F0));
+const F0=mul(AXIS,-1),U0=unit(cross(unit(cross(F0,[0,1,0])),F0));
+const FIELD_CAM=axisPoint(MODERN_LEN);
+const NORTH=unit(vec(radialPoint(0,1,0),mul(axisPoint(0),-1)));
+const EAST=unit(vec(radialPoint(Math.PI/2,1,0),mul(axisPoint(0),-1)));
 function fBasis(){
   let f=unit(vec(mul(F0,Math.cos(fYaw)),mul(unit(cross(F0,U0)),Math.sin(fYaw))));
   let r=unit(cross(f,U0));let u=unit(cross(r,f));
@@ -413,19 +416,48 @@ function fShowCard(d){
   document.getElementById('field-card-note').textContent=`${e.place||'地点未注明'} · ${e.point?e.point.lat.toFixed(2)+'°, '+e.point.lon.toFixed(2)+'°':''} ${e.note||''}`;
   document.getElementById('field-card').classList.add('on');fieldDraw();
 }
+function fieldCompass(b){
+  const heading=(Math.atan2(dot(b.f,EAST),dot(b.f,NORTH))*180/Math.PI+360)%360;
+  const cx=fW/2,cy=86,R=27;
+  fctx.save();fctx.textAlign='center';fctx.textBaseline='middle';fctx.font='9px ui-monospace,SFMono-Regular,Menlo,monospace';
+  fctx.strokeStyle='rgba(121,230,255,.36)';fctx.lineWidth=.8;fctx.beginPath();fctx.arc(cx,cy,R,0,Math.PI*2);fctx.stroke();
+  for(const [dx,dy,label] of [[0,-1,'N 北'],[1,0,'E 东'],[0,1,'S 南'],[-1,0,'W 西']]){
+    fctx.fillStyle='rgba(160,205,216,.85)';fctx.fillText(label,cx+dx*(R+13),cy+dy*(R+11));
+    fctx.strokeStyle='rgba(121,230,255,.35)';fctx.beginPath();fctx.moveTo(cx+dx*(R-5),cy+dy*(R-5));fctx.lineTo(cx+dx*R,cy+dy*R);fctx.stroke();
+  }
+  const a=heading*Math.PI/180, ax=Math.sin(a), ay=-Math.cos(a);
+  fctx.strokeStyle='#79e6ff';fctx.lineWidth=1.2;fctx.shadowColor='#79e6ff';fctx.shadowBlur=8;fctx.beginPath();fctx.moveTo(cx-ax*9,cy-ay*9);fctx.lineTo(cx+ax*R,cy+ay*R);fctx.stroke();fctx.shadowBlur=0;
+  fctx.fillStyle='#79e6ff';fctx.beginPath();fctx.arc(cx,cy,2,0,Math.PI*2);fctx.fill();
+  fctx.fillStyle='rgba(121,230,255,.62)';fctx.fillText(`${Math.round(heading)}°`,cx,cy+R+24);fctx.restore();
+}
+function fieldTimeOverlay(b,cam){
+  const segs=[];for(let i=0;i<=60;i++){const s=-ANCIENT_LEN+(ANCIENT_LEN+MODERN_LEN)*i/60;const q=fProject(axisPoint(s),b,cam);if(q)segs.push({...q,s});}
+  fctx.save();fctx.globalCompositeOperation='lighter';fctx.strokeStyle='rgba(240,198,116,.56)';fctx.lineWidth=1.3;fctx.shadowColor='#e8b86d';fctx.shadowBlur=12;
+  for(let i=1;i<segs.length;i++){if(Math.abs(segs[i].x-segs[i-1].x)+Math.abs(segs[i].y-segs[i-1].y)>fW)continue;fctx.beginPath();fctx.moveTo(segs[i-1].x,segs[i-1].y);fctx.lineTo(segs[i].x,segs[i].y);fctx.stroke();}
+  fctx.restore();
+}
+function fieldTimeRail(){
+  const x=26, top=150, bottom=fH-72;
+  fctx.save();fctx.font='9px ui-monospace,SFMono-Regular,Menlo,monospace';fctx.textAlign='left';fctx.textBaseline='middle';
+  fctx.strokeStyle='rgba(240,198,116,.35)';fctx.lineWidth=.8;fctx.beginPath();fctx.moveTo(x,top);fctx.lineTo(x,bottom);fctx.stroke();
+  fctx.fillStyle='rgba(240,198,116,.72)';fctx.fillText('TIME / 2026 NOW',x+10,top);
+  fctx.fillStyle='rgba(240,198,116,.5)';fctx.fillText('0',x+10,top+(bottom-top)*.56);
+  fctx.fillText('远古',x+10,bottom);
+  for(const y of [top,top+(bottom-top)*.56,bottom]){fctx.beginPath();fctx.moveTo(x-4,y);fctx.lineTo(x+4,y);fctx.stroke();}
+  fctx.restore();
+}
 function fieldDraw(){
   fResize();fctx.clearRect(0,0,fW,fH);
-  const b=fBasis(),cam=vec(axisPoint(0),mul(b.f,fTravel));
+  const b=fBasis(),cam=vec(FIELD_CAM,mul(b.f,fTravel));
   // deep field atmosphere
   const gr=fctx.createRadialGradient(fW*.55,fH*.48,0,fW*.55,fH*.48,Math.max(fW,fH)*.62);
   gr.addColorStop(0,'rgba(30,76,112,.12)');gr.addColorStop(.55,'rgba(12,32,58,.055)');gr.addColorStop(1,'rgba(0,0,0,0)');
   fctx.fillStyle=gr;fctx.fillRect(0,0,fW,fH);
   // the time thread, seen from inside
   const segs=[];for(let i=0;i<=80;i++){const s=-ANCIENT_LEN+(ANCIENT_LEN+MODERN_LEN)*i/80;const q=fProject(axisPoint(s),b,cam);if(q)segs.push(q);}
-  fctx.save();fctx.globalCompositeOperation='lighter';fctx.strokeStyle='rgba(240,198,116,.42)';fctx.lineWidth=1.2;fctx.shadowColor='#e8b86d';fctx.shadowBlur=10;
+  fctx.save();fctx.globalCompositeOperation='lighter';fctx.strokeStyle='rgba(240,198,116,.62)';fctx.lineWidth=1.6;fctx.shadowColor='#e8b86d';fctx.shadowBlur=14;
   for(let i=1;i<segs.length;i++){if(Math.abs(segs[i].x-segs[i-1].x)+Math.abs(segs[i].y-segs[i-1].y)>fW)continue;fctx.beginPath();fctx.moveTo(segs[i-1].x,segs[i-1].y);fctx.lineTo(segs[i].x,segs[i].y);fctx.stroke();}
   fctx.restore();
-  if(segs.length){const end=segs[segs.length-1];fctx.fillStyle='rgba(240,198,116,.9)';fctx.font='600 11px ui-monospace,Menlo,monospace';fctx.fillText('2026 →',end.x+8,end.y-6);}
   // stars with screen-space LOD + depth fog
   const lodCell=3.4,occ=new Set(),visible=[];
   const all=fWorld.map(d=>{const q=fProject(d.p,b,cam);return q?{...d,...q}:null}).filter(Boolean).sort((a,b)=>a.z-b.z);
@@ -441,6 +473,9 @@ function fieldDraw(){
     fctx.globalAlpha=(hot?1:fog*.62);fctx.beginPath();fctx.arc(d.x,d.y,size,0,Math.PI*2);fctx.fillStyle=hot?'#fff':c;fctx.shadowColor=c;fctx.shadowBlur=(hot||d.e.anchor)?(hot?20:7):0;fctx.fill();fctx.shadowBlur=0;
   }
   fctx.restore();
+  fieldCompass(b);
+  fieldTimeOverlay(b,cam);
+  fieldTimeRail();
   // selected reticle line from the observer, and the pinned card anchor
   const focusId=fSelected;
   const rel=focusId?relatedIds(focusId):new Set();
@@ -470,7 +505,7 @@ fieldCanvas.addEventListener('pointerdown',e=>{
 let fDrag=null,fMoved=false;
 fieldCanvas.addEventListener('pointermove',e=>{
   if(fPointers.has(e.pointerId))fPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(fPinch&&fPointers.size>=2){const [a,b]=[...fPointers.values()],dist=Math.hypot(a.x-b.x,a.y-b.y)||1;fTravel=Math.max(-180,Math.min(380,fPinch.travel+(dist-fPinch.dist)*.55));fieldDraw();return;}
+  if(fPinch&&fPointers.size>=2){const [a,b]=[...fPointers.values()],dist=Math.hypot(a.x-b.x,a.y-b.y)||1;fTravel=Math.max(-80,Math.min(520,fPinch.travel+(dist-fPinch.dist)*.55));fieldDraw();return;}
   if(fDrag){const dx=e.clientX-fDrag.x,dy=e.clientY-fDrag.y;if(Math.hypot(dx,dy)>3)fMoved=true;if(fMoved){fYaw=fDrag.yaw+dx*.006;fPitch=Math.max(-1.05,Math.min(1.05,fDrag.pitch+dy*.004));fieldDraw();}return;}
   if(document.body.classList.contains('field-mode')){const r=fieldCanvas.getBoundingClientRect(),n=fNearest(e.clientX-r.left,e.clientY-r.top,window.__fieldVisible||[]);fieldCanvas.style.cursor=n?'pointer':'crosshair';}
 });
@@ -480,7 +515,7 @@ fieldCanvas.addEventListener('pointerup',e=>{
   if(fPointers.size===0){if(!fMoved){const r=fieldCanvas.getBoundingClientRect(),n=fNearest(e.clientX-r.left,e.clientY-r.top,window.__fieldVisible||[]);if(n)fShowCard(n);else fClearCard();}fDrag=null;}
 });
 fieldCanvas.addEventListener('pointercancel',e=>{fPointers.delete(e.pointerId);fPinch=null;fDrag=null;});
-fieldCanvas.addEventListener('wheel',e=>{e.preventDefault();if(!document.body.classList.contains('field-mode'))return;fTravel=Math.max(-180,Math.min(380,fTravel-Math.max(-100,Math.min(100,e.deltaY))*.35));fieldDraw();},{passive:false});
+fieldCanvas.addEventListener('wheel',e=>{e.preventDefault();if(!document.body.classList.contains('field-mode'))return;fTravel=Math.max(-80,Math.min(520,fTravel-Math.max(-100,Math.min(100,e.deltaY))*.35));fieldDraw();},{passive:false});
 window.addEventListener('resize',()=>{if(document.body.classList.contains('field-mode'))fieldDraw();});
 if(new URLSearchParams(location.search).get('field')==='1')fieldSet(true);
 
