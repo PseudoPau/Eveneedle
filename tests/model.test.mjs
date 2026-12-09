@@ -10,7 +10,6 @@ import {
   lookback, modernProgress, orbitPoint, project, radialPoint, timeline, validOrigin, yearOf,
 } from '../src/model.js';
 import {events, relatedEvents, THREAD_NAMES} from '../src/events.js';
-import {drawScene, exportDrawing} from '../src/drawing.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const view = {yaw: 1.05, pitch: -.1, zoom: 1, panX: 0, panY: 0};
@@ -172,64 +171,6 @@ test('projection is deterministic, zoomable and does not mutate the coordinates'
   assert.equal(turned.length, 3);
 });
 
-test('anchors get labels and every event gets exactly one pin', () => {
-  const fake = {
-    id: 'xss', title: '<img src=x onerror=alert(1)>', year: 2026, category: 'science',
-    place: 'x', point: {lat: 0, lon: 0}, note: 'n', source: 'https://example.org/', authority: 'a', precision: 'p', threads: ['science'], anchor: true,
-  };
-  const dirty = drawScene([fake], DEFAULT_ORIGIN, view).svg;
-  assert.ok(!dirty.includes('<img'));
-  assert.ok(dirty.includes('&lt;img'));
-
-  const scene = drawScene(events, DEFAULT_ORIGIN, view);
-  assert.equal(scene.mapped.length, events.length);
-  assert.equal((scene.svg.match(/class="event-label/g) || []).length, events.filter(e => e.anchor).length);
-  assert.equal((scene.svg.match(/class="(?:geo|time)-pin/g) || []).length, events.length);
-  for (const e of events) assert.ok(scene.svg.includes(`data-event="${e.id}"`), e.id);
-});
-
-test('the rest dial is faint and the hover dial lives in the event plane', () => {
-  const rest = drawScene(events, DEFAULT_ORIGIN, view);
-  assert.ok(rest.svg.includes('class="base-dial"'));
-  assert.ok(rest.svg.includes('>0</text>'));
-  assert.ok(!rest.svg.includes('class="local-dial"'));
-  const hover = drawScene(events, DEFAULT_ORIGIN, view, {hovered: 'berlin'});
-  assert.ok(!hover.svg.includes('class="base-dial"'));
-  assert.ok(hover.svg.includes('class="local-dial" data-event="berlin"'));
-});
-
-test('the magnifier copies the scene without duplicating the hover card', () => {
-  const scene = drawScene(events, DEFAULT_ORIGIN, view, {hovered: 'berlin', lens: {x: 900, y: 520, scale: 1.9, radius: 140}});
-  assert.ok(scene.svg.includes('class="lens-copy"'));
-  assert.ok(scene.svg.includes('id="lens-bg"'));
-  assert.ok(scene.svg.includes('id="lens-rim"'));
-  assert.equal((scene.svg.match(/class="hover-card"/g) || []).length, 1);
-});
-
-test('hovering one point dims unrelated annotations and keeps its thread visible', () => {
-  const scene = drawScene(events, DEFAULT_ORIGIN, view, {hovered: 'berlin'});
-  const opacity = id => scene.svg.match(new RegExp(`<g class="event-label[^"]*" data-event="${id}"[^>]*opacity="([^"]+)"`))?.[1];
-  assert.equal(opacity('berlin'), '1');
-  assert.equal(opacity('hiroshima'), '1');
-  assert.equal(opacity('moon-landing'), '0.2');
-  assert.ok(scene.svg.includes('class="hover-card"'));
-  assert.match(scene.svg, /相关 \d+ 个事件/);
-  assert.equal((scene.svg.match(/class="event-label/g) || []).length, events.filter(e => e.anchor).length);
-  assert.equal(scene.hits.length, events.length);
-});
-
-test('selecting an event keeps its annotation pressed and exports the same data', () => {
-  const scene = drawScene(events, DEFAULT_ORIGIN, view, {selected: 'berlin'});
-  assert.ok(scene.svg.includes('data-event="berlin" role="button" tabindex="0" aria-pressed="true"'));
-  const svg = exportDrawing(events, DEFAULT_ORIGIN, view);
-  assert.ok(svg.startsWith('<svg '));
-  assert.ok(svg.endsWith('</svg>'));
-  assert.ok(svg.includes('Eveneedle · 以此刻为原点'));
-  assert.ok(svg.includes('10000 个事件'));
-  assert.ok(svg.includes('等大时间盘'));
-  assert.equal((svg.match(/class="event-label/g) || []).length, events.filter(e => e.anchor).length);
-});
-
 test('age and year labels stay readable at every scale and escape XML', () => {
   assert.equal(ageLabel(0), '0 天');
   assert.equal(ageLabel(.5), '183 天');
@@ -245,7 +186,6 @@ test('age and year labels stay readable at every scale and escape XML', () => {
 
 test('the committed build artifacts are current and expose the V4 data shell', async () => {
   const html = await fs.readFile(path.join(root, 'index.html'), 'utf8');
-  const svg = await fs.readFile(path.join(root, 'eveneedle.svg'), 'utf8');
   const json = JSON.parse(await fs.readFile(path.join(root, 'events.json'), 'utf8'));
   assert.ok(html.includes('<title>Eveneedle · 暗场星图</title>'));
   assert.ok(html.includes('id="sky"') && html.includes('id="catalog"'));
@@ -256,7 +196,5 @@ test('the committed build artifacts are current and expose the V4 data shell', a
   assert.equal(json.origin.date, EDITION_DATE);
   assert.equal(json.events.length, events.length);
   assert.equal(json.events.find(e => e.id === 'berlin').threads.join(','), 'war,rights');
-  assert.equal((svg.match(/class="event-label/g) || []).length, events.filter(e => e.anchor).length);
-  assert.ok(svg.includes('<metadata>'));
 });
 

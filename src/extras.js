@@ -1,4 +1,4 @@
-// Generated from DBpedia and Wikidata event rows (see docs/DATA.md).
+// Generated from DBpedia and Wikidata event rows (see README.md).
 // These records fill the spindle; the 51 hand-curated events remain the labeled anchors.
 export const extraEvents = [
   {

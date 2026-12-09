@@ -56,7 +56,6 @@ FIELD 里锁定事件后，事件卡片固定在左侧，相关锚点保持点�
 ## 本地运行
 
 ```bash
-npm install       # 无外部运行时依赖；这一步只准备 npm 脚本
 npm start         # http://127.0.0.1:4361/
 ```
 
@@ -65,8 +64,8 @@ npm start         # http://127.0.0.1:4361/
 ## 构建与测试
 
 ```bash
-npm run build     # 生成 index.html / events.json / eveneedle.svg
-npm test          # 18 组模型、几何、关系、LOD 与构建产物测试
+npm run build     # 生成 index.html / events.json
+npm test          # 13 组模型、几何、关系与构建产物测试
 npm run test:browser  # 可选：需要本机 Chrome/Chromium（8 项）
 ```
 
@@ -86,7 +85,6 @@ src/contemporary.js  31 个科技 / 金融点
 src/model.js         时间、距离、方位、投影
 index.html           构建后的公开入口
 events.json          10,000 个事件与来源
-eveneedle.svg        静态矢量快照
 ```
 
 ## 设计
